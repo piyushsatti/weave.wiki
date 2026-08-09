@@ -34,7 +34,7 @@ The pages are written first and the code is written against them. That order is 
 
 - Foundry is at **0.1.1**. The **system pages** were written 2026-08-09 against the code at that date.
 - The **environment pages** each carry the date their claims were last checked. This ecosystem moves faster than this wiki does, and three of the nine environments changed during the two-day survey the pages are drawn from: Codex, Kiro and Windsurf.
-- **Stencil is decided and unbuilt.** Every mention of it says so. Its runtime half is scoped to Claude Code, the only harness Foundry has a hook vocabulary for, and support for the other five is out of scope for now.
+- **Stencil is decided and unbuilt, and it is what 0.2.0 is for.** Every mention of it says so. Its runtime half is scoped to Claude Code, the only harness Foundry has a hook vocabulary for, and support for the other five is out of scope for now.
 - **A decision is not a promise that the code does it.** Of the six, three are built, two describe code that does not exist yet, and one is a rule that holds only while people follow it. [Decisions](Decisions) says which is which.
 - **The plugin pages are gone.** review-library, crucible, plan-orchestrator, devtools, meditate and manifold were each converted into a repository of their own, and their documentation goes with them. None of the six has a remote yet, so those pages have nowhere to be read until one exists. cartographer was not converted: it is parked, has no repository at all, and its pages went with the rest.
 

@@ -11,7 +11,7 @@ Six decisions. Each page is named by its conclusion, so a link reads as a senten
 | [Foundry holds no plugins](D1-Foundry-holds-no-plugins) | What Foundry is, and where plugins live | 2026-08-09 | code | yes |
 | [One source, one release, one folder per harness](D2-One-source-one-release-one-folder-per-harness) | What Foundry emits, and which standards it adopts | 2026-08-09 | code | yes |
 | [Six hook moments, and a waiver that lives on the rule](D3-Six-hook-moments-and-a-waiver-on-the-rule) | The neutral hook vocabulary, and where a hook waiver goes | 2026-08-09 | code | yes, though `only` cannot fire until a second hook-carrying harness exists |
-| [Stencil binds at build time and on the user's machine](D4-Stencil-binds-at-build-time-and-on-the-users-machine) | The template language, and the narrowing of one invariant | 2026-08-09 | code | **no.** Nothing it describes exists |
+| [Stencil binds at build time and on the user's machine](D4-Stencil-binds-at-build-time-and-on-the-users-machine) | The template language, and the narrowing of one invariant | 2026-08-09 | code | **no, and targeted at 0.2.0.** Nothing it describes exists |
 | [Foundry is atomic and is never split](D5-Foundry-is-atomic-and-is-never-split) | Whether any part of Foundry may be taken on its own | 2026-08-09 | rule | **not a code claim.** Nothing enforces it, and one repository created before it is still undeleted |
 | [A plugin brings what it has, unchanged](D6-A-plugin-brings-what-it-has-unchanged) | Who adapts when the tool and the repository disagree | 2026-08-09 | code | **no, and the tool breaks it today** |
 

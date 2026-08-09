@@ -2,7 +2,7 @@
 
 The template language for the markdown a plugin ships. Decided 2026-08-09, and **not built**: nothing on this page exists in code yet.
 
-> **Status:** draft
+> **Status:** decided 2026-08-09 · **Built: no** · **Targeted at 0.2.0**, ruled by Pi on 2026-08-09. Nothing on this page ships before that release, and the release is named by it
 
 ## Verdict
 

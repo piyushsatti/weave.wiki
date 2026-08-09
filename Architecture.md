@@ -7,7 +7,7 @@ Foundry turns one plugin repository's source into one finished folder per agent 
 ## Verdict
 
 - Foundry is a build tool. It runs inside a plugin repository's own CI, once per release, and writes a folder per harness. It holds no plugins of its own.
-- Six parts do that work: [Manifest](Manifest), [Resolution](Resolution), [Build](Build), [Emitters](Emitters), [Loss policy](Loss-policy), [Stencil](Stencil). Five are built. Stencil is decided and unwritten.
+- Six parts do that work: [Manifest](Manifest), [Resolution](Resolution), [Build](Build), [Emitters](Emitters), [Loss policy](Loss-policy), [Stencil](Stencil). Five are built. Stencil is decided and unwritten, and it is what 0.2.0 is for.
 - **The rule the whole design exists to enforce: nothing on a user's machine fetches, and nothing assembles a folder.** What ships is already finished, so nothing on that machine can conflict. Rendering text already inside the installed folder is allowed and creates no conflict between two installed plugins, which is the narrowing [Stencil binds at build time and on the user's machine](D4-Stencil-binds-at-build-time-and-on-the-users-machine) accepted.
 - **The second rule is currently broken.** A plugin is supposed to bring what it has, unchanged, but `exclude` names only a top-level entry, so five plugin repositories moved their own files to fit the tool.
 - Hooks reach exactly one harness. Claude Code is the only target that carries them, so a plugin whose value is its guards has one place to ship today.

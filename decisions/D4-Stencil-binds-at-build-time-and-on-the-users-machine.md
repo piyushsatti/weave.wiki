@@ -2,7 +2,7 @@
 
 Where a template in a plugin's markdown resolves, and why one of those places is somebody else's machine, is settled here.
 
-> **Status:** accepted 2026-08-09, decided by Pi · **Built: no.** Nothing described here exists in code · Amends [Foundry holds no plugins](D1-Foundry-holds-no-plugins) by narrowing one invariant, and supersedes none of it
+> **Status:** accepted 2026-08-09, decided by Pi · **Built: no.** Nothing described here exists in code · **Targeted at 0.2.0**, ruled 2026-08-09 · Amends [Foundry holds no plugins](D1-Foundry-holds-no-plugins) by narrowing one invariant, and supersedes none of it
 
 ## The decision
 
