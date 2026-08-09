@@ -1,4 +1,4 @@
-# Two kinds travel everywhere, and the rest land in one place each
+# Skills travel everywhere, MCP travels widely, and the rest land in one or two places each
 
 What every environment installs, what it can carry, and which of the six folders Foundry writes actually reaches it.
 
@@ -6,18 +6,18 @@ What every environment installs, what it can carry, and which of the six folders
 
 ## Verdict
 
-- **Only skills and MCP servers travel everywhere.** The kinds matrix is a partition, not a superset chain. Rules, hooks, commands, subagents, language servers and themes each land in one or two environments and nowhere else.
-- **Claude Code is not an Agent Plugins client.** It runs its own format at its own path, and its reference documentation contains zero occurrences of the phrase. The borrowing runs the other way: VS Code and Copilot can read Claude-style catalogs.
-- **`$schema` is a capability switch, not metadata.** The same root `plugin.json` loads skills and MCP only in VS Code when it carries the canonical value, and takes the legacy Copilot path carrying agents, hooks and commands when it does not. One build decision determines whether four kinds survive.
+- **Skills are the only kind that travels everywhere.** A directory holding `SKILL.md` is the one artifact every environment on this list carries. **MCP servers travel widely rather than everywhere**: three environments have no plugin slot for one, because [OpenCode](OpenCode) and [Windsurf](Windsurf)'s Cascade read MCP from the user's own configuration and [Pi](Pi) has no MCP surface at all. The kinds matrix is a partition, not a superset chain: rules, hooks, commands, subagents, language servers and themes each land in one or two environments and nowhere else.
+- **Claude Code is the one environment that is not an Agent Plugins client**, and it is also the only one carrying every kind Foundry models. [Claude Code](Claude-Code) has both facts and what follows from them.
+- **One line in a manifest decides whether four kinds survive.** Which line it is, and which four, is on [Copilot and VS Code](Copilot).
 - **Every host's answer to something it cannot parse is to load the rest and say nothing.** A build can be green, an install can succeed, and the user receives a fraction of the plugin with no error anywhere. This is documented, conformant behaviour, not a bug.
-- **One environment builds at install, and it is worse than build-at-install.** OpenCode runs `bun install` at every startup, not once.
+- **One environment builds at install, and it is worse than build-at-install.** [OpenCode](OpenCode) runs an install step at every startup, not once.
 - **This page is perishable.** Three of the nine environments changed format during the two days the survey took.
 
 ## The patterns this instantiates
 
 | Pattern | Verdict | One line |
 |---|---|---|
-| Silent degradation on unknown input | use, by every host | Agent Plugins conformance *requires* clients to ignore unsupported component types |
+| Silent degradation on unknown input | use | Every host does it, and Agent Plugins conformance *requires* clients to ignore unsupported component types |
 | A per-target capability matrix owned by the build tool | use | The only place a refusal can happen, because no host will refuse at install |
 | A portable package format | partial | It covers two kinds of nine, and its largest potential client does not implement it |
 | A package registry with versions and dependency resolution | absent | No environment has a dependency graph. `version` is a plain string nobody resolves |
@@ -51,6 +51,20 @@ What every environment installs, what it can carry, and which of the six folders
 | [Windsurf](Windsurf) | Copy files into `.windsurf/`, or `devin plugins install` | A meta-plugin manifest, for the Devin route only | No | Yes for the Devin route: github, url, git-subdir |
 | [Pi](Pi) | Copy files in | None | No | Not applicable |
 
+## All eleven pages read the same way, and every one of them sits on a table above
+
+Coverage is the test: no page in this folder is reachable only from the sidebar. What holds across all eleven:
+
+| Rule | Detail |
+|---|---|
+| Every page answers the same eight questions in the same order | Compare two environments by reading down one page and then down the other, never by reconstructing a column from six tables. The order is fixed by the [page contract](Page-contract) |
+| Every page states the date its claims were checked | This ecosystem moved format three times inside the two days the survey took. A claim on these pages with no check date is a defect, not a detail |
+| An honest answer is allowed to be that the thing does not exist | Several of the eight answers on [Agent Plugins](Agent-Plugins) and [Instruction files](Instruction-files) are "none, and there could not be one". Dropping the question instead is what makes two pages uncomparable |
+| A page is cited by the environment's name, as a bare basename | `[Kiro](Kiro)`. The wiki namespace is flat, so a path or a `.md` extension is a broken link |
+| Two of the eleven are not harnesses | [Agent Plugins](Agent-Plugins) is a file format with no install route, and [Instruction files](Instruction-files) are copied into a repository somebody else owns. Both take the shape anyway, because both are destinations for built content |
+
+**This is a list of destinations, not a list of anyone using them.** A page here says a folder can be written and read, and nothing about who has adopted it. Foundry keeps no list of consumers.
+
 ## What is genuinely common, and nothing more is safe to assume
 
 | Common fact | Holds in |
@@ -70,7 +84,7 @@ What every environment installs, what it can carry, and which of the six folders
 |---|---|---|
 | Manifest path | Root `plugin.json` for Agent Plugins, Kiro, Copilot legacy | Five other dot-directories and one bare filename. Six locations, no overlap |
 | Manifest schema | Agent Plugins requires a fixed `$schema` constant and permits ten top-level keys | Cursor's schema is also closed and has no `$schema` property at all. Codex and Cursor both need pointer fields the portable schema forbids |
-| MCP configuration file | `mcp.json` at the plugin root for Agent Plugins, Cursor, Kiro | `.mcp.json` with a dot for Codex and Copilot legacy. Inside the manifest for Gemini. User config only, with no plugin slot, for OpenCode and Windsurf Cascade |
+| MCP configuration file | `mcp.json` at the plugin root for Agent Plugins, Cursor, Kiro | `.mcp.json` with a dot for Codex and Copilot legacy. Inside the manifest for Gemini. User config only, with no plugin slot, for OpenCode and Windsurf Cascade. No MCP surface at all for Pi |
 | Path placeholders in MCP config | Agent Plugins expands two tokens, and only in args, env values and cwd | Gemini requires a different token plus a separator token. Cursor requires declared variables and says its syntax is not shell substitution. Mutually unreadable |
 | Kinds a bundle may carry | Gemini carries eight | Agent Plugins carries two. Kiro three, Codex three |
 | Rebuild side effects | Codex records hook trust against a content hash, so any rebuild touching a hook re-arms the review gate and the hook stops firing | No other environment ties trust to content |
@@ -86,7 +100,7 @@ Because almost nothing builds at install, **the published thing is the finished 
 | A catalog is a second artifact, and mandatory for one environment | Codex cannot install without one. Three others need one only for pinning |
 | The catalog carries fields the plugin does not | Installation and authentication policy for Codex, an owner object for Cursor, the pin for everyone who supports pinning. None belongs in a neutral plugin tree |
 | The git tag is the authoritative version, not the manifest | Gemini queries the release tag for update detection and ignores the manifest version while displaying it |
-| Two environments cannot be pinned at all | Kiro's update is a manual check. Reproducibility is undeliverable there no matter what is published |
+| One environment documents no pin at all, and at least one more is undocumented | No official page exposes a pin for [Kiro](Kiro), whose update is a manual per-user check, so nothing published there delivers reproducibility. [Cursor](Cursor)'s pinning is an open unknown in the survey, not a documented negative. The survey's own row claims two unpinnable environments and then names only Kiro, so that count is not repeated here |
 
 ## Why this way, and not the other way
 
@@ -105,7 +119,7 @@ Because almost nothing builds at install, **the published thing is the finished 
 | 1 | A hand-written capability matrix can keep pace with this ecosystem | A folder ships holding something the host silently ignores, which is the exact failure this whole design exists to prevent |
 | 2 | Official documentation describes what the client actually does | Several claims here are undocumented behaviour observed once, and the survey says which |
 | 3 | Six months is a safe re-check interval | Three environments changed format inside two days |
-| 4 | Skills and MCP servers stay the common ground | The one artifact that reaches every environment stops being one, and no neutral form exists at all |
+| 4 | Skills stay the one kind every environment carries, and MCP servers stay the next widest | The one artifact that reaches every environment stops being one, and no neutral form exists at all |
 
 ## Where this came from
 

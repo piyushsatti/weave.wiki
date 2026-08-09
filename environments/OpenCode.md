@@ -6,7 +6,7 @@ It runs an install step at every startup, not once, and there is no package form
 
 ## Verdict
 
-- **The one environment that breaks the "nothing resolves on a user's machine" assumption.** It runs `bun install` for npm plugins and dependency-carrying local plugins **at every startup**, not once.
+- **The one environment that breaks the invariant that nothing on a user's machine fetches and nothing assembles a folder.** It runs `bun install` for npm plugins and dependency-carrying local plugins **at every startup**, not once, so that machine fetches on every session instead of reading a folder that was already finished. The invariant is stated on [Architecture](Architecture).
 - **No package format, no install command for what Foundry emits, no version, no update path.** What OpenCode gets is a tree of loose files a person copies into a configuration directory by hand.
 - The plugin's README has to say so rather than claim support. **This is not an install.**
 - It reads MCP servers from the user's own configuration file, whose shape is not the shape the neutral MCP file uses. No file a shipped folder can carry reaches it.
@@ -39,6 +39,8 @@ Skills and agents.
 | hooks | OpenCode has no declarative hook surface |
 | mcp | OpenCode reads MCP servers from an `mcp` block inside the user's own `opencode.json`, whose shape is not the one the neutral file uses. No shipped folder can write it |
 | allowed-tools | OpenCode does not read it |
+
+**What Foundry does about it:** a plugin naming `opencode` in `targets` and holding any of those four is refused, unless the manifest pre-authorised the loss under `degrade.opencode.drop`, in which case the drop is printed on every build and written into this folder's lock file, which here is the only place the loss is recorded at all. See [loss policy](Loss-policy).
 
 ## How somebody installs it
 

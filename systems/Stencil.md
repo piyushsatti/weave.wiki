@@ -10,7 +10,7 @@ The template language for the markdown a plugin ships. Decided 2026-08-09, and *
 - A source file carries the extension before the markdown one: a skill written in Stencil is `SKILL.stencil.md`, and the file the harness reads stays `SKILL.md`.
 - **It binds in two places**: build time, in the plugin's own CI, and runtime, on the machine the plugin is installed on.
 - **The runtime half exists for exactly one reason.** Whether a skill belonging to a different plugin is installed is only knowable where both are installed, and a plugin's build is forbidden from looking outside its own repository.
-- The runtime half is two hooks the plugin ships. The existing neutral hook vocabulary already expresses both, so no emitter changes.
+- **Stencil's runtime half is supported on Claude Code, and support for the other five harnesses is not considered now.** It may or may not come. The runtime half runs where Foundry can express a hook, and Claude Code is the only harness Foundry has a hook vocabulary for. The other five folders ship the source file unresolved, or their author writes a waiver.
 - **This narrows an invariant rather than breaking one.** "Nothing resolves on a user's machine" becomes "nothing on a user's machine fetches, and nothing assembles a folder."
 
 ## The patterns this instantiates
@@ -26,15 +26,9 @@ The template language for the markdown a plugin ships. Decided 2026-08-09, and *
 | Content-addressed imports with integrity hashes | rejected | Foundry already pins by fingerprint, at a layer below this one |
 | Availability-filtered inline enumeration | absent | Not expressible in version one. Only bullet form works, and the separator problem was measured |
 
-## What the motivation actually is
-
-**Not duplication.** The original specification argued from repeated content, and that was measured against the pre-split tree and did not hold: the corpus had zero duplicate files, and the build already composes content across a dependency boundary.
-
-**Eighteen dangling cross-references.** A shipped skill states in prose which other skills use it, and names skills the installing user may not have. After the split those names belong to other repositories, so the build cannot check the claim: reaching another repository is the one thing resolution is forbidden to do. Nothing reads skill prose today, so nothing catches it now and nothing would catch it later.
-
-**A build-time answer would be the author's guess.** At build time a plugin knows what it ships and nothing about what sits beside it after install. Only the installed machine knows both. That is the whole argument for a runtime bind, and it is the only argument for one.
-
 ## What Stencil is
+
+A template language for the markdown a plugin ships, resolved in two stages that never overlap. The build stage runs in the plugin's own CI and settles everything a publisher can know. The runtime stage runs on the installed machine and settles everything only that machine can know.
 
 | Part | Does | Must not |
 |---|---|---|
@@ -42,6 +36,14 @@ The template language for the markdown a plugin ships. Decided 2026-08-09, and *
 | Runtime stage | Reads the shipped source beside it, resolves against live state, writes the resolved file into the installed folder | Fetch anything, write outside the installed folder, consume the source, or leave a half-written file behind on failure |
 | The neutral tree | Carries resolved content and unresolved runtime constructs at the same time | Distinguish the two. An emitter must not need to know a template from a plain file |
 | Emitters | Copy, translate and delete exactly as they do now | Resolve anything. The existing emitter rule gets no exception |
+
+## What the motivation actually is
+
+**Not duplication.** The original specification argued from repeated content, and that was measured against the pre-split tree and did not hold: the corpus had zero duplicate files, and the build already composes content across a dependency boundary.
+
+**Eighteen dangling cross-references.** A shipped skill states in prose which other skills use it, and names skills the installing user may not have. After the split those names belong to other repositories, so the build cannot check the claim: reaching another repository is the one thing resolution is forbidden to do. Nothing reads skill prose today, so nothing catches it now and nothing would catch it later.
+
+**A build-time answer would be the author's guess.** At build time a plugin knows what it ships and nothing about what sits beside it after install. Only the installed machine knows both. That is the whole argument for a runtime bind, and it is the only argument for one.
 
 ## Where each construct binds, and why it cannot bind elsewhere
 
@@ -77,6 +79,12 @@ One hook is not enough, and the reason is a fact about the harness rather than a
 
 Both are already expressible. `at` takes `session-start` and `before-tool` today, a rule already carries an optional `match` that is passed through as the harness's matcher, and a rule's `run` is executed from inside the installed folder. **Nothing in the hook vocabulary changes.**
 
+**Both hooks run on Claude Code, and the other five harnesses are out of scope for now.**
+
+Claude Code is the only harness with a `hooks` entry in Foundry's capability matrix. That entry records what Foundry can currently express, which is its own six-moment vocabulary, and nothing more. **A harness having no entry means Foundry found no surface it could map onto those six moments. It does not mean that harness has no way to run something at session start**, and none of the five has been investigated for one.
+
+So support for the other five is **not considered now and may or may not come.** Until it does, those folders ship the source file unresolved, or their author writes a waiver.
+
 ## What it has to guarantee
 
 | # | Requirement | Because |
@@ -97,7 +105,7 @@ Both are already expressible. `at` takes `session-start` and `before-tool` today
 | Cost | Detail |
 |---|---|
 | The installed folder changes after install | The lock file records the bytes that shipped, and the resolved file is written after. The lock file is already history rather than instructions, so it stays true about what shipped and stops describing what is on disk |
-| Two of six harnesses cannot run it | Agent Plugins 1.0.0 defines no hook component, and OpenCode has no declarative hooks. Those folders ship the source unresolved, or take a `degrade` line |
+| Five of six harnesses are out of scope for the runtime half | Claude Code is the only harness Foundry has a hook vocabulary for, so those five folders ship the source unresolved or their author writes a waiver. Whether any of them has a usable surface is unknown and unexamined |
 | Two sessions can race | Both resolve the same skill and write the same file. Harmless while only `{{env.*}}` and `has()` are in play, since both produce the same bytes. It becomes real the moment a per-call argument is baked into a shared file |
 | A skill body is transformed for the first time | Every content copy today is byte for byte, and no skill body is modified anywhere |
 
@@ -120,7 +128,7 @@ Both are already expressible. `at` takes `session-start` and `before-tool` today
 | 1 | Rendering text already inside the folder cannot make two plugins conflict | The narrowing is unsound and the whole runtime half has to go |
 | 2 | A hook failing at session start is visible enough to be fixed | A half-resolved skill ships silently, which is the failure class this repository rejects everywhere else |
 | 3 | The dangling cross-references are worth a language | A linter that checks prose against the manifest would have solved it for a fraction of the surface area |
-| 4 | Two harnesses shipping unresolved source is acceptable | Stencil becomes a Claude Code feature wearing a neutral name |
+| 4 | Five harnesses shipping unresolved source is acceptable while their support is out of scope | Stencil is a Claude Code feature wearing a neutral name, and the neutral tree carries a construct five of six folders do not resolve |
 
 ## Where this lives in the code
 
@@ -131,7 +139,8 @@ Both are already expressible. `at` takes `session-start` and `before-tool` today
 | # | Open question | Who decides |
 |---|---|---|
 | 1 | Whether per-invocation arguments ship in version one at all, given they are the only construct that makes the concurrent-session race real | Pi |
-| 2 | Whether the two harnesses with no hook surface get an automatic `degrade`, or a refusal the author has to answer | Pi |
+| 2 | Whether the five harnesses with no `hooks` entry today get an automatic `degrade`, or a refusal the author has to answer | Pi |
 | 3 | Whether a skill that never uses a runtime construct should still be renamed to the source extension | Pi |
 | 4 | What a template may do to frontmatter as opposed to a body. The skill listing reads frontmatter before any hook has run at build time, but after the session-start hook at runtime, and those two facts are not reconciled | Pi |
 | 5 | Whether `has()` may test a capability declared in the environment rather than one actually installed | Pi |
+| 6 | Whether the runtime stage may write anywhere other than beside the source file. It cannot be decided until question 1 is answered, because where a resolved file may land depends on whether two sessions can be writing one | Pi |

@@ -6,7 +6,7 @@ An emitter turns a private copy of the neutral tree into one harness's folder. A
 
 ## Verdict
 
-- Six harnesses are emitted today by four modules: `claude-code`, `agent-plugins`, `codex`, `opencode`, `pi`, `instructions`. One module may serve several harnesses when they share a package shape.
+- **Six harnesses, four modules.** `claude_code.py` emits `claude-code`, `agent_plugins.py` emits both `agent-plugins` and `codex`, `skills_tree.py` emits both `opencode` and `pi`, and `instructions.py` emits `instructions`. One module serves several harnesses when they share a package shape, which is not the same as sharing a capability.
 - **Every harness declares, for every kind, either carry or cannot.** Neither is derived from the other, so a kind added later is a loud build error rather than a directory shipping where nothing reads it.
 - **An emitter never sees content its harness cannot carry.** Pruning happens in the framework, before dispatch, which is what keeps every emitter free of loss logic.
 - **No harness folder holds a file that harness does not read.** An unread file is outside whatever that harness validates and inside the folder's fingerprint, so it ships and the record cannot explain it.
@@ -20,7 +20,7 @@ An emitter turns a private copy of the neutral tree into one harness's folder. A
 | Capability matrix, exhaustive by construction | use | Every kind answered either way, checked before dispatch |
 | Two statements of one fact, cross-checked | use | The registry line and the module's own `TARGETS` are read against each other |
 | Strategy pattern | use | The framework owns the algorithm; the module owns one harness's file shapes |
-| Emitter-local loss handling | rejected | Loss policy lives in the framework. An emitter states facts about its harness and decides nothing |
+| Emitter-local loss handling | rejected | The whole loss policy lives in the framework. An emitter decides nothing about kinds, and its own refusals are about what is inside a file |
 
 ## What an emitter is
 

@@ -2,7 +2,7 @@
 
 Foundry emits a Pi folder, and everything on this page comes from Pi's own surface rather than from the survey behind the other pages.
 
-> **Status:** draft · **Not covered by the 2026-08-09 survey.** Nothing in that survey supports or contradicts anything here
+> **Status:** draft · **Claims checked: never.** Pi was not covered by the 2026-08-09 survey, so nothing in that survey supports or contradicts anything here, and nothing here has been checked against a live Pi. **Written 2026-08-09**
 
 ## Verdict
 
@@ -38,6 +38,8 @@ Skills, prompt templates, and the `allowed-tools` field inside a skill.
 | agents | Pi has no agent surface. Its packages carry skills, prompt templates, themes and extensions, and an extension is a TypeScript module rather than anything Foundry can generate from a markdown agent |
 | hooks | Pi has no declarative hook surface |
 | mcp | Pi has no MCP surface |
+
+**What Foundry does about it:** a plugin naming `pi` in `targets` and holding agents, hooks or MCP servers is refused, unless the manifest pre-authorised the loss under `degrade.pi.drop`, in which case the drop is printed on every build and written into this folder's lock file. See [loss policy](Loss-policy).
 
 ## How somebody installs it
 

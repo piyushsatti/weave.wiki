@@ -10,8 +10,8 @@ The words that carry more weight than they look like they do. Everything here is
 |---|---|
 | **plugin** | One repository, with its own version and its own releases, holding skills, agents, commands, hooks and MCP servers. Foundry holds none of them |
 | **manifest** | `foundry.plugin.yaml` at a plugin repository's root. The only file the build reads to decide what to ship. It never ships itself |
-| **harness** | An agent tool that reads a plugin: Claude Code, Codex, OpenCode, Pi, and the clients that read a portable package |
-| **target** | A harness named under `targets` in the manifest. One target, one folder |
+| **harness** | An agent tool that reads a plugin, or the portable shape several of them read. Foundry knows six by name: `claude-code`, `agent-plugins`, `codex`, `opencode`, `pi`, `instructions`. Only `claude-code` carries every kind |
+| **target** | One of those six, named under `targets` in the manifest. One target, one folder |
 | **kind** | One of the six things a plugin may hold: skills, agents, commands, hooks, MCP servers, and the `allowed-tools` field inside a skill |
 | **content kind** | The four kinds that are directories: skills, agents, commands, hooks. The only four a dependency may hand over |
 | **neutral tree** | The staged copy of everything the plugin ships, assembled once, before any harness has been considered |
@@ -24,7 +24,7 @@ The words that carry more weight than they look like they do. Everything here is
 | **lock file** | `foundry.lock.json` inside a shipped folder. A record of what went in. **History, never an input to a later build** |
 | **release record** | `foundry.release.json` beside several folders. The one place a person can see that one harness's folder at a version is missing something another's is not |
 | **catalog** | The file a repository publishes to declare which plugins it offers. Every harness that has one uses a different filename at a different path |
-| **Stencil** | The template language for the markdown a plugin ships. Decided, and not built |
+| **Stencil** | The template language for the markdown a plugin ships. Decided, and not built. Its runtime half is scoped to Claude Code, and the other five harnesses are out of scope for now |
 
 ## The actions, and what each produces
 
@@ -46,3 +46,4 @@ The words that carry more weight than they look like they do. Everything here is
 
 - [Architecture](Architecture) for what the six parts are.
 - [Environments](Environments) for what each harness carries.
+- [Decisions](Decisions) for which of these words describe built code and which describe a settled intention.

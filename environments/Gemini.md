@@ -28,6 +28,8 @@ Everything else. **Gemini's own bundle format carries the most kinds of any envi
 
 Its placeholders are the reason a shared MCP file is hard: Gemini requires its own path token and a separator token, where the portable package expands two different ones and only in specific fields.
 
+**What Foundry does about it: nothing, because refusal follows a target and there is no Gemini one.** Only harnesses named in `targets` are assessed. Were a `gemini-extension.json` emitter written, every kind it could not carry would refuse the build unless the manifest pre-authorised the loss under `degrade.gemini.drop`, in which case the drop would be printed on every build and written into that folder's lock file. See [loss policy](Loss-policy).
+
 ## How somebody installs it
 
 `gemini extensions install <git URL or path>`, with an optional `--ref`.

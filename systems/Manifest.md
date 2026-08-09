@@ -64,6 +64,8 @@ There is no lookup and no registry. The way to obtain a pin is to write any plac
 
 `take` lists exactly what gets copied in, and a dependency hands over `skills`, `agents`, `commands` and `hooks` and nothing else. Nothing else from that repository comes along.
 
+**MCP servers are always the plugin's own, and are the one thing a dependency may not hand over.** The four kinds above are directories, so two of them merge by living side by side and a collision has a name to report. MCP servers are keys in one object, so merging two of them means deciding what happens when both define `github`, and there is no correct answer to that: one server's command silently replaces the other's, and the plugin whose server lost never finds out. That is the winner-picking a build is forbidden to do, so the question is removed rather than answered.
+
 ## Why this way, and not the other way
 
 | Choice | We do | We rejected | Because |
@@ -86,7 +88,8 @@ There is no lookup and no registry. The way to obtain a pin is to write any plac
 
 | Claim | Where |
 |---|---|
-| The manifest is the only thing read to decide what to ship | `scripts/resolve.py`, module docstring |
+| One file at the repository root is the only declaration the tool reads | `scripts/resolve.py`, `MANIFEST_NAME` and `read_manifest` |
+| What ships is decided from that file's fields and from nothing else | `scripts/build.py`, `build`, which drives `copy_own_content`, `check_provides` and every emitter from the single manifest it read |
 | A moving pin is refused by name | `scripts/resolve.py`, `MOVING_TARGETS`, refused in `read_manifest` |
 | A `degrade` block naming an unbuilt harness is refused | `scripts/resolve.py`, `read_degrade` |
 | An absent `targets` yields `claude-code` and is recorded as undeclared | `scripts/resolve.py`, `DEFAULT_TARGETS` and `read_targets` |

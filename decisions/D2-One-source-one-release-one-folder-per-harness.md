@@ -1,5 +1,7 @@
 # One source, one release, one folder per harness
 
+What one build emits, and which published standards it adopts rather than reinvents, is settled here.
+
 > **Status:** accepted 2026-08-09, decided by Pi · **Built:** yes · Extends [Foundry holds no plugins](D1-Foundry-holds-no-plugins), which decided what Foundry is. This decides what it emits
 
 ## The decision
@@ -31,6 +33,8 @@ Two facts follow, and they are the whole architecture:
 | A per-harness override block at the kind level | Two harnesses in one `targets` line carrying visibly different surfaces is opacity a reader cannot see through |
 | A grouping directory under `skills/` | Agent Plugins and Gemini CLI read one level; Claude Code, Pi and OpenCode recurse. It would ship intact on part of the list and hide every skill under it on the rest |
 | A build deciding on its own to drop something | A declared kind a harness cannot represent stops the build, or the loss was pre-authorised and is recorded. There is no third outcome |
+| A credential published in a release asset | A value inside `env` is always a `${VAR}` placeholder, never the value itself |
+| A build failing in a stranger's CI because Foundry grew a dependency | The schema validator lives in `tests/` and never in `scripts/`, and the build imports nothing beyond pyyaml |
 
 ## Consequences
 
@@ -39,4 +43,25 @@ Two facts follow, and they are the whole architecture:
 - The Claude Code emitter started as an extraction whose output was byte for byte what came before it. Every shipped fingerprint was measured on those bytes, and one changed byte invalidates every pin written against one, silently, on a machine Foundry cannot see.
 - That folder has moved twice since, both before 0.1.0: once when the neutral MCP and hook files started being translated into the ones Claude Code actually reads, and once when placeholder dot files stopped shipping. Both were fixing silent drops.
 - A hook rule's `run` is a path to a file inside the plugin, never a shell line, so the build can check at build time that the hook has something to run.
+- **The schema validator lives in `tests/` and never in `scripts/`.** The build runs in strangers' CI, so it may import nothing a plugin author did not install, and the emitters hand-code the constraints they have to satisfy anyway to emit valid output.
 - Several folders sit inside one release under one version number. One tag, one resolution answer, each folder independently installable.
+
+## A secret inside `env` is the one loss nothing can take back
+
+A value inside `env` is always a `${VAR}` placeholder, and the build never writes the credential itself beside the name.
+**A credential published in a release asset cannot be recalled.** Every other loss on this page is undone by rebuilding, but a release asset is downloaded, mirrored and cached by strangers Foundry cannot enumerate, so a secret that ships is a secret rotated rather than a secret retrieved.
+Nothing in the build checks this. It is a rule the plugin author holds, and it is written here because it is written nowhere else.
+
+## Still open
+
+Seven questions were open when this was accepted, and all seven still are. Four are the same shape: a harness whose behaviour was read from its documentation and never from its loader.
+
+| # | Open question | Who decides |
+|---|---|---|
+| 1 | Which per-harness event each neutral hook moment maps to. Closed for Claude Code, where every moment maps to exactly one event, and open for every other harness. Hooks ship on Claude Code alone until the others are read | Pi |
+| 2 | Whether OpenCode's own command format can be emitted. Its documentation calls the `template` frontmatter key required on one line and says the body becomes the template on the next | Pi |
+| 3 | Every capability declared by the `skills_tree` and `instructions` emitters was read from documentation, not from loader source. Foundry's own rule is that code beats prose, and expect the OpenCode command answer to move once the source is read | Pi |
+| 4 | Whether the loose-file layout emitted for the Pi harness is what that harness actually reads. It is not installed on the machine that built this and publishes no manifest schema | Pi |
+| 5 | Whether a release should carry an asset name per folder. `write_release` in `build` names the target, the fingerprint and the drops, and a zip name is CI's to make | Pi |
+| 6 | Whether a harness override block belongs in the manifest. [Six hook moments](D3-Six-hook-moments-and-a-waiver-on-the-rule) admitted one at the grain of a single rule and left the kind-level question exactly where it was: a harness needing a field the neutral form lacks is still a refusal | Pi |
+| 7 | Whether Foundry publishes a list of harnesses anywhere public. A list of harnesses is not a list of consumers, but the distinction has to be written down before somebody reads the target table as an endorsement | Pi |

@@ -39,6 +39,8 @@ Skills and commands, as prose that names them.
 | mcp | An instructions file cannot start a server |
 | allowed-tools | An instructions file enforces nothing |
 
+**What Foundry does about it:** a plugin naming `instructions` in `targets` and holding any of those four is refused, unless the manifest pre-authorised the loss under `degrade.instructions.drop`, in which case the drop is printed on every build and written into this folder's lock file. That is a separate rule from the refusal above, which fires on a plugin holding no skill and no command at all. See [loss policy](Loss-policy).
+
 ## How somebody installs it
 
 **They copy it.** There is no install route on any harness.

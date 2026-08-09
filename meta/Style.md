@@ -4,82 +4,93 @@
 
 > **Status:** stable
 
-## Frontmatter
+## A page opens with an H1, one sentence, and a status callout
 
-Every page opens with exactly this set. The `> **Status:**` callout below the H1 mirrors the `status` value.
+Nothing sits above the H1, and nothing sits between the three.
 
-```yaml
----
-title: Page Title
-status: draft        # see the table below
-summary: One line saying what this page is.
-sources:             # in-repo paths this page consolidates; [] if none
-  - path/to/source.md
-updated: 2026-07-20   # YYYY-MM-DD
----
+```markdown
+# Page Title
+
+One sentence saying what this page is.
+
+> **Status:** stable
 ```
 
-| `status` | Meaning | Enter when |
+**No page carries YAML frontmatter.** GitHub does not strip it, so a `---` block renders as literal text above the title. [Publishing](Publishing) covers the rest of what GitHub will not do for you.
+
+**Two files carry no callout**, and they are the only two. `_Sidebar` and `_Footer` are navigation furniture rather than pages, so there is nothing about either of them for a status to be true of. Every other file in the wiki carries one, [Home](Home) included.
+
+Two kinds of page enrich the callout rather than replace it. An environment page appends the date its claims were last checked, `> **Status:** stable · **Claims checked 2026-08-09**`. A decision page appends whether it is built. Both are fixed by [Page contract](Page-contract).
+
+**On a shaped page the first section sits directly under the callout, with nothing between them.** The order at the top of a system, environment, decision or index page is therefore fixed twice over: H1, one sentence, callout, then whichever section the [Page contract](Page-contract) names first for that shape. On a system, environment or index page that is `Verdict`. On a decision page it is `The decision`, and a decision page has no verdict.
+
+### Every page uses one status vocabulary, and a decision page uses the other
+
+The five values below cover every page in the wiki except the six under `decisions/`. Free, system, environment and index pages all draw from this set.
+
+| Status | Meaning | Enter when |
 |---|---|---|
 | `draft` | being written | on creation |
 | `stable` | reviewed, and its subject is settled | after a review pass |
-| `parked` | deliberately deferred; may resume | work paused, intent to return |
+| `parked` | deliberately deferred, may resume | work paused, intent to return |
 | `shelved` | paused, no plan to resume | idea captured, not scheduled |
-| `archived` | superseded; kept for history | replaced by a newer page |
+| `archived` | superseded, kept for history | replaced by a newer page |
 
-- **`sources`** — in-repo paths (design notes, transcripts, prior docs) whose content this page consolidates. Not external URLs (those go in References), not code the page merely mentions. Empty is `sources: []`.
-- **`updated`** — bump by hand on any substantive content change, not typo fixes.
+A decision page uses its own vocabulary instead, fixed by [Page contract](Page-contract): `accepted`, `superseded` by the decision that replaced it, or `proposed`, plus whether it is built. The two vocabularies never mix. A decision is never `draft`, and no other page is ever `accepted`.
 
-## Headings
+## A heading states its conclusion, and promises a section
 
-**A heading promises a section — deliver one.** Put at least a paragraph (usually several) under every *prose* heading. A prose heading with a single line beneath it, or one stacked directly under another, is over-sectioning: it fragments ideas that belong together and renders as a jagged, hard-to-read list. **The rendered page is the artifact, not the source symbols.**
+**A heading promises a section, so deliver one.** Put at least a paragraph, usually several, under every *prose* heading. A prose heading with a single line beneath it, or one stacked directly under another, is over-sectioning: it fragments ideas that belong together and renders as a jagged, hard-to-read list. **The rendered page is the artifact, not the source symbols.**
 
-- **One H1**, matching `title`.
-- **~2–4 body headings on a short page**, not one per idea. The closing sections (Open questions, References, See also) are page furniture — heading-labelled lists by design, and the one exception to the paragraph rule. They don't count against the budget.
-- **One line to say? It's not a section.** Fold it into prose, or make it a **list item**, a **table** row, or a **bold lead-in** (`**Term** — the one line`).
-- **Descriptive headings:** a noun phrase ("How bundling works") or a task ("Publish to the release branch"). Standard arc names (How it works, Limits, Open questions) are fine; the rule targets vague catch-alls like "Other" or "Misc".
-- **H3 is the floor.** Reaching for an H4 usually means the page holds two topics — split into a sibling page ([Organization](Organization)) rather than nesting deeper. A default; see *When to break these rules*.
+- **State the conclusion, not the topic.** "The build assembles beside the destination and moves it in whole" beats "How the build works". A reader skimming the headings gets the argument rather than a table of contents.
+- **The one carve-out:** the fixed section labels [Page contract](Page-contract) mandates for system, environment, decision and index pages are used verbatim, and are exempt. So are the closing labels below.
+- **One H1**, and it names the page.
+- **2 to 4 body headings on a short page**, not one per idea. The closing sections are page furniture: heading-labelled lists by design, and the one exception to the paragraph rule. They do not count against the budget. A free page closes with Open questions, references, See also; a shaped page closes with `Still open` or `Unknowns` instead, and the [Page contract](Page-contract) says which.
+- **One line to say? It is not a section.** Fold it into prose, or make it a **list item**, a **table** row, or a **bold lead-in** (`**Term** · the one line`).
+- **H3 is the floor.** Reaching for an H4 usually means the page holds two topics, so split into a sibling page ([Organization](Organization)) rather than nesting deeper. A default; see *When to break these rules*.
 
-## Diagrams
+## Diagrams are Mermaid, and carry meaning in two channels
 
-**Mermaid only** — plain text, diffs cleanly, GitHub renders it natively. No images-of-diagrams.
+**Mermaid only:** plain text, diffs cleanly, GitHub renders it natively. No images-of-diagrams.
 
 - **Shape carries meaning:** rectangle = step/state, rounded = start/end, diamond = decision. Stay consistent within a page.
-- **Prefer two channels — avoid color as the only signal.** Pair color with a label or shape, so the diagram survives greyscale and colorblind readers.
+- **Prefer two channels, and avoid color as the only signal.** Pair color with a label or shape, so the diagram survives greyscale and colorblind readers.
 - **Color is theme-aware by default.** Prefer Mermaid's default theme; it adapts to GitHub's light and dark modes. Add custom color only when it *carries meaning*.
-- **Renders well:** muted blues, teals, greys. **Avoid:** low-contrast on white *or* black (pale yellow, light grey); red+green as the only distinction; saturated fills that wash out labels.
+- **Renders well:** muted blues, teals, greys. **Avoid:** low-contrast on white *or* black (pale yellow, light grey); red plus green as the only distinction; saturated fills that wash out labels.
 
-### Too big? Decompose, don't shrink
+### Eight nodes is a maximum, so decompose rather than shrink
 
-Target **≤ ~8 nodes**. Past that, you're showing too much at once. Draw one **coarse diagram** of the top-level pieces, then give each piece its own section with its own focused diagram.
+**Eight nodes, maximum.** Past that you are showing too much at once. Draw one **coarse diagram** of the top-level pieces, then give each piece its own section with its own focused diagram.
 
-For example, a 12-node build-and-release flow becomes one coarse diagram — `bundles → build → plugins → release → marketplace` (5 nodes) — and then a focused diagram inside the *Build* section that expands the `build` node alone.
+For example, a 13-node account of a full build becomes one coarse diagram, `source → resolve → assemble → emit → release` at 5 nodes, and then a focused diagram inside the *Emit* section that expands the `emit` node alone.
 
-## Formatting
+## The rest of the format rules fit in one list
 
-- **Code:** fenced blocks always carry a language tag. Examples usually render as a fenced block — [Writing](Writing) covers *when* to add one.
-- **Links:** relative (`../distribution/overview.md`); to repo source, a repo-relative path; within a long page, `#anchor` links to its own headings. External URLs collect in References/Appendix, not inline.
-- **Callouts:** a blockquote with a bold lead-in — `> **Note** — …`, `> **Warning** — …`. Do **not** use `> [!NOTE]` GitHub-alert syntax; it does not render on the published wiki.
-- **Tables:** for parallel rows sharing 2–4 attributes; a list for anything else. A too-wide table is a decompose signal like any other.
-- **Images:** prefer Mermaid and prose; use a raster image only for what can't be drawn (e.g. a UI screenshot). Every image needs alt text.
-- **Line wrapping:** one sentence per line (or semantic line breaks) so diffs stay readable.
-- **Link text** describes its destination — never a bare "here" or "this".
+- **Code:** fenced blocks always carry a language tag. Examples usually render as a fenced block; [Writing](Writing) covers *when* to add one.
+- **Links:** **every internal link is a bare basename**, `[Manifest](Manifest)`. Never a path, never a `.md` extension. GitHub addresses a wiki page by its basename and ignores the folder it sits in, so a path does not resolve, and a `.md` link resolves to raw file content instead of the rendered page. Within a long page, `#anchor` links to its own headings. A link to repository source is a repository-relative path, and external URLs collect in References, never inline.
+- **Callouts:** a blockquote with a bold lead-in, `> **Note** · …`, `> **Warning** · …`. Do **not** use `> [!NOTE]` GitHub-alert syntax; it does not render on the published wiki.
+- **Tables:** for parallel rows sharing 2 to 4 attributes; a list for anything else. A too-wide table is a decompose signal like any other.
+- **Images:** prefer Mermaid and prose; use a raster image only for what cannot be drawn, such as a UI screenshot. Every image needs alt text.
+- **Line wrapping:** no hard wrap at a fixed column, and never reflow a paragraph you did not otherwise change. A source line may carry a sentence, a clause, or a whole paragraph.
+- **Link text** describes its destination, never a bare "here" or "this".
 
-## When to break these rules
+## Which of these bend, and which do not
 
-Prefer these patterns; they're not absolute. Optimize for the reader.
+Prefer these patterns; not all of them are absolute. Optimize for the reader.
 
-- **Headings:** if a complex, tightly interlinked topic genuinely reads better whole — with H4s — than as several thin pages, keep it whole. The H3 guidance flags *likely* over-stuffing, not every case.
-- **Diagram size:** an inherently connected system may need a denser diagram than ~8 nodes. If decomposing it loses the very relationships that matter, don't.
-- Break a rule on purpose, and note why if it isn't obvious.
+- **Headings:** if a complex, tightly interlinked topic genuinely reads better whole, with H4s, than as several thin pages, keep it whole. The H3 guidance flags *likely* over-stuffing, not every case.
+- **No frontmatter and bare-basename links are not defaults.** They are consequences of how GitHub renders this wiki, and breaking one produces a broken page rather than a differently-styled one.
+- **The eight-node cap has no exception.** [Page contract](Page-contract) states it as a maximum. An inherently connected system is drawn as several diagrams, one per layer, never as one denser diagram.
+- Break a breakable rule on purpose, and note why if it is not obvious.
 
 ## References
 
-- [Headings — Technical Writing Essentials (BCcampus)](https://pressbooks.bccampus.ca/technicalwriting/chapter/headings/)
-- [Headings and titles — Google developer documentation style guide](https://developers.google.com/style/headings)
+- [Headings, Technical Writing Essentials (BCcampus)](https://pressbooks.bccampus.ca/technicalwriting/chapter/headings/)
+- [Headings and titles, Google developer documentation style guide](https://developers.google.com/style/headings)
 
 ## See also
 
-- [Writing](Writing) — how a page reads.
-- [Organization](Organization) — where a page lives.
-- [Publishing](Publishing) — how the wiki renders once published.
+- [Page contract](Page-contract), which fixes what a page must contain.
+- [Writing](Writing), how a page reads.
+- [Organization](Organization), where a page lives.
+- [Publishing](Publishing), how the wiki renders once published.

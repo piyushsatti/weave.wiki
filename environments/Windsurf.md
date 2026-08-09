@@ -28,6 +28,8 @@ Everything, today.
 
 For reference, were an emitter written: Cascade has no plugin slot for MCP servers at all, reading them from user configuration only, and whether Cascade supports subagents is undocumented.
 
+**What Foundry does about it: nothing, because refusal follows a target and there is no Windsurf one.** Only harnesses named in `targets` are assessed. Were an emitter written, every kind it could not carry would refuse the build unless the manifest pre-authorised the loss under `degrade.windsurf.drop`, in which case the drop would be printed on every build and written into that folder's lock file. See [loss policy](Loss-policy).
+
 ## How somebody installs it
 
 | Route | How |

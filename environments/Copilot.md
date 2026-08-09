@@ -32,6 +32,8 @@ Agents, commands, hooks and `allowed-tools`, on the path Foundry emits.
 
 MCP configuration is `.mcp.json`, with a leading dot, on the legacy path. The portable path uses `mcp.json` without one.
 
+**What Foundry does about it:** the folder that reaches here is the `agent-plugins` target, so a plugin naming it and holding agents, commands, hooks or `allowed-tools` is refused, unless the manifest pre-authorised the loss under `degrade.agent-plugins.drop`, in which case the drop is printed on every build and written into that folder's lock file. See [loss policy](Loss-policy).
+
 ## How somebody installs it
 
 Three routes: the Extensions view, Install From Source, or `copilot plugin install`.

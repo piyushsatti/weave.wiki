@@ -32,6 +32,8 @@ Everything outside the portable package: agents, commands, hooks, and `allowed-t
 
 **Its path placeholders are mutually unreadable with everyone else's.** Cursor requires declared `variables` and states plainly that its substitution syntax is not shell substitution.
 
+**What Foundry does about it:** the folder that reaches here is the `agent-plugins` target, so a plugin naming it and holding agents, commands, hooks or `allowed-tools` is refused, unless the manifest pre-authorised the loss under `degrade.agent-plugins.drop`, in which case the drop is printed on every build and written into that folder's lock file. See [loss policy](Loss-policy).
+
 ## How somebody installs it
 
 Three routes: the Customize panel, a bare git URL, or a local plugins directory under the user's home.

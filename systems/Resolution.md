@@ -6,7 +6,7 @@ It answers which Foundry applies, which dependencies are in play, and the exact 
 
 ## Verdict
 
-- Resolution runs inside a plugin repository, never inside Foundry, and never on a user's machine. **Once the folder is built, there is nothing left to resolve.**
+- Resolution runs inside a plugin repository, never inside Foundry, and never on the machine a plugin is installed on. **Once the folder is built, no version, pin or dependency question is left.** Stencil renders text already inside that folder, which is a different question and is covered on [Stencil](Stencil).
 - Three questions get settled: which Foundry version applies, whether the generation is compatible, and whether anybody disagrees about a dependency.
 - **Every disagreement is a refusal.** Two dependencies wanting different builds of a third is a real disagreement with no correct answer, so it stops and names both sides. It never picks the newer one, because nobody is watching to catch it.
 - A fingerprint is the hash of sorted paths plus their bytes, truncated to twelve hex characters. A rename counts as a change; file order never does.

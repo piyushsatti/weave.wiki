@@ -36,6 +36,8 @@ Skills and MCP servers.
 | hooks | No Codex hook event vocabulary has been read from source |
 | allowed-tools | Codex does not read it |
 
+**What Foundry does about it:** a plugin naming `codex` in `targets` and holding any of those four is refused, unless the manifest pre-authorised the loss under `degrade.codex.drop`, in which case the drop is printed on every build and written into this folder's lock file. See [loss policy](Loss-policy).
+
 ## How somebody installs it
 
 `codex plugin marketplace add`, then `codex plugin add`. It copies the plugin into a versioned cache under the user's home directory and runs no lifecycle scripts.

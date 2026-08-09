@@ -35,7 +35,11 @@ One function, in the framework, run once per harness before anything is emitted.
 | The refusal text | Names the kind, the harness, the manifest path, and both ways forward | Name only the problem. A refusal with no next step is a bug |
 | The record | Prints every drop on every build, and writes it into the lock file and the release record | Fall silent because the loss was agreed to months ago. It is still a loss shipping today |
 
-## How a kind is decided
+## How it moves
+
+Two grains, one shape. A whole kind is decided first, and a single hook rule only after, so a waived `hooks` never produces the same loss once per rule.
+
+### A kind: carried, waived, or refused
 
 ```mermaid
 flowchart TB
@@ -46,7 +50,7 @@ flowchart TB
   w -->|no| ref[Refuse: name both ways forward]
 ```
 
-## How one hook rule is decided
+### One hook rule: the same two outcomes at a smaller grain
 
 A hook moment outside the four every harness has in common is carried by some and not others. A plugin that wants one should not have to give up hooks everywhere else to get it.
 
@@ -67,7 +71,7 @@ The neutral hook key is `at`, not `on`, because YAML 1.1 turns a bare `on:` into
 
 | Refusal | Fires when | Why it is separate |
 |---|---|---|
-| `NOTHING WOULD SHIP` | Every harness in `targets` drops everything the plugin declares | Each individual drop is waived and correct, and the release is still six empty wrappers |
+| `NOTHING WOULD SHIP` | Every harness in `targets` drops everything the plugin declares | Each individual drop is waived and correct, and every folder in the release is still an empty wrapper |
 | `NO HARNESS WOULD RUN THIS HOOK` | A rule is kept by no harness in the build | The rule is recorded against one harness and the kind against another. Read separately both look ordinary; together they are a guard that runs nowhere |
 | `SKILL NESTED TOO DEEP` | A skill directory is more than one level under `skills/` | Some harnesses look one level down and some recurse, so the skill installs on part of the list and is invisible on the rest, with no error anywhere |
 

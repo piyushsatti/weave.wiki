@@ -1,5 +1,7 @@
 # Foundry holds no plugins
 
+What Foundry holds, and what it refuses to hold, is settled here.
+
 > **Status:** accepted 2026-08-09, decided by Pi · **Built:** yes · Supersedes the monorepo shape recorded in the superseded decision noted in [Decisions](Decisions)
 
 ## The decision
@@ -13,6 +15,18 @@ The previous shape was one repository with an internal shared `library/`, and it
 The test for whether anything belongs in Foundry: **would somebody building a completely unrelated plugin need this?** If no, it is not Foundry.
 
 Half of the old propagation model died with the monorepo. Foundry cannot notify anyone, because it cannot enumerate the strangers who use it. It publishes a release, consumers watch and upgrade when they choose, and propagation is pull with no push in front of it.
+
+## Foundry reaches a repository two ways, and only one of them can be fixed afterwards
+
+Which way a thing travels is decided by whether it can still be fixed once the repository exists.
+
+| Kind | Contents | Delivery | Updating |
+|---|---|---|---|
+| Starting shape | Directory layout, CI workflow, the plugin `CLAUDE.md`, an empty manifest, the bootstrap stub | Copied once, when the repository is created | Rare, and only by a hand merge from Foundry |
+| Build tool | `resolve.py`, `build.py`, the manifest format, and every check they enforce | Fetched on every build, from the Foundry release the manifest names | One line changes in the manifest |
+
+**Must not:** the starting shape must not hold anything a plugin will later need a fix to, because there is no path from Foundry back into a repository that already exists.
+Anything that has to reach repositories already created belongs in the build tool.
 
 ## What it forecloses
 
@@ -33,3 +47,15 @@ Half of the old propagation model died with the monorepo. Foundry cannot notify 
 - A plugin with dependents that ships a new build forces those dependents to update their pin. Nobody is told. They find out when they next build.
 - **One file is genuinely copied**, because the build tool cannot fetch itself. A bootstrap stub reads the `foundry:` line, shallow-clones that tag, and hands off to the build tool inside it. It is the only file ever re-copied by hand across repositories, so it has to stay small enough never to change.
 - A plugin may sit on an old Foundry version indefinitely. Foundry cannot run a plugin's tests, so only that plugin can approve its own upgrade.
+
+## Still open
+
+These were open when the decision was accepted and are open now. The first is the sharpest, and it is a defect rather than a question: a pin and the thing it is checked against are measured over two different trees, so the first plugin dependency anybody writes is refused on a pin that was correct.
+
+| # | Open question | Who decides |
+|---|---|---|
+| 1 | A pin is meant to be the `contents` fingerprint out of a dependency's lock file, which names that dependency's built folder. The check compares it against a fingerprint of the dependency's source directory as found at build time. Those are two different trees, so a correct pin is rejected, and this blocks the first plugin-to-plugin dependency | Pi |
+| 2 | `docs/migrations/` does not exist, although the build's own refusal on a first-number change already names a file inside it | Pi |
+| 3 | Where the extracted plugins, the shared review skills, the manifold package and the web application land | Pi, in a later session |
+| 4 | Whether a single plugin repository still publishes its built folder to a `release` branch, served by a marketplace `git-subdir` source, now that the one-repository-for-everything version of that shape is superseded | Pi |
+| 5 | How a repository is created from the starting shape, including adding Foundry as a remote so the starting shape can be merged again later | Pi |

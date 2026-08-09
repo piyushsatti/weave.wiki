@@ -39,7 +39,21 @@
 *Not reached*
 - [Windsurf](Windsurf)
 
-**[Decisions](Decisions)**
+**Decisions**
+
+- [Overview](Decisions)
+
+*Settled, and the code does it*
+- [Foundry holds no plugins](D1-Foundry-holds-no-plugins)
+- [One source, one release, one folder per harness](D2-One-source-one-release-one-folder-per-harness)
+- [Six hook moments, and a waiver that lives on the rule](D3-Six-hook-moments-and-a-waiver-on-the-rule)
+
+*Settled, and the code does not*
+- [Stencil binds at build time and on the user's machine](D4-Stencil-binds-at-build-time-and-on-the-users-machine)
+- [A plugin brings what it has, unchanged](D6-A-plugin-brings-what-it-has-unchanged)
+
+*Settled as a rule, with no code to check it*
+- [Foundry is atomic and is never split](D5-Foundry-is-atomic-and-is-never-split)
 
 **Reference**
 
