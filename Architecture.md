@@ -1,0 +1,132 @@
+# Foundry is six parts, and this page is the map of them
+
+Foundry turns one plugin repository's source into one finished folder per agent harness that plugin names, and refuses rather than guessing when it cannot.
+
+> **Status:** stable
+
+## Verdict
+
+- Foundry is a build tool. It runs inside a plugin repository's own CI, once per release, and writes a folder per harness. It holds no plugins of its own.
+- Six parts do that work: [Manifest](Manifest), [Resolution](Resolution), [Build](Build), [Emitters](Emitters), [Loss policy](Loss-policy), [Stencil](Stencil). Five are built. Stencil is decided and unwritten.
+- **The rule the whole design exists to enforce: nothing resolves, fetches, or assembles on a user's machine.** What ships is already finished, so nothing on that machine can conflict.
+- **The second rule is currently broken.** A plugin is supposed to bring what it has, unchanged, but `exclude` names only a top-level entry, so five plugin repositories moved their own files to fit the tool.
+- Hooks reach exactly one harness. Claude Code is the only target that carries them, so a plugin whose value is its guards has one place to ship today.
+
+## The patterns this instantiates
+
+| Pattern | Verdict | One line |
+|---|---|---|
+| Content-addressed fingerprint | use | Sorted paths plus bytes, hashed. The same method Go uses for module contents |
+| Staging tree with an atomic rename | use | Assemble beside the destination, move into place only once whole. A refused build leaves nothing behind |
+| Capability matrix | use | Each harness declares, per kind, carry or cannot. Neither may be derived from the other |
+| Fail closed | use | Every unanswered question is a refusal naming both ways forward, never a default |
+| Lock file as history | use | It records what went in. Nothing reads it to reproduce a build |
+| Two-phase template binding | adopt | Stencil binds once at build time and once on the installed machine. Decided, unbuilt |
+| Resolver on the user's machine | rejected | The npm and pip shape. Rejected because a conflict then happens where nobody can fix it |
+| Monorepo of plugins | rejected | Each plugin is its own repository with its own version and releases |
+
+## The six parts
+
+| Part | Answers the question |
+|---|---|
+| [Manifest](Manifest) | What a plugin declares, and what the build refuses to guess |
+| [Resolution](Resolution) | Which Foundry version applies, what a pin names, and what a fingerprint covers |
+| [Build](Build) | What happens between a source checkout and one neutral tree |
+| [Emitters](Emitters) | How one neutral tree becomes one folder per harness, and how a harness is added |
+| [Loss policy](Loss-policy) | Why there are exactly two outcomes, refuse or record, and never a third |
+| [Stencil](Stencil) | The template language, why it binds twice, and why the second bind is on the user's machine |
+
+## How a build moves
+
+One source checkout in, one folder per harness out. Every step to the left of the seam knows nothing about any harness.
+
+```mermaid
+flowchart LR
+  src[Source checkout] --> res[Resolve: version, pins, fingerprints]
+  res --> neutral[One neutral tree]
+  neutral --> checks[Collisions, provides, skill depth]
+  checks --> plan[Plan the losses for every harness]
+  plan --> emit[Emit one folder per harness]
+  emit --> out[Folders plus a release record]
+```
+
+The seam sits between `plan` and `emit`. Adding a harness means one module beside `scripts/emitters/__init__.py` and one line in its registry, and nothing else in Foundry changes. That is the test of whether the seam is in the right place.
+
+## How a folder reaches somebody
+
+Nothing builds at install anywhere. So whatever a catalog entry points at is already the finished folder, and the source repository is not what anyone installs.
+
+```mermaid
+flowchart LR
+  repo[Plugin repository] --> ci[CI builds on release]
+  ci --> pub[Published folder at a ref or a sha]
+  pub --> cat[Catalog entry]
+  cat --> inst[User installs: clone and read]
+  inst --> harness[Harness reads the folder]
+```
+
+## The seams that matter
+
+| Seam | On one side | On the other | What crosses it |
+|---|---|---|---|
+| Resolution to build | Versions, pins, fingerprints | Files on disk | One settled answer, written down |
+| Build to emitters | The neutral tree, harness-blind | One folder per harness | A staged tree and a manifest, nothing else |
+| Framework to emitter | The loss policy, pruning, skill depth | What one harness's files look like | A pruned copy of the tree. An emitter never sees a kind its harness cannot carry |
+| Build time to run time | What the publisher knows | What only the installed machine knows | Stencil, and nothing else. This seam is decided and unbuilt |
+
+## What every harness can carry
+
+Read down a column to see one harness. Read across a row to see where a kind can go.
+
+| Kind | claude-code | agent-plugins | codex | opencode | pi | instructions |
+|---|---|---|---|---|---|---|
+| skills | yes | yes | yes | yes | yes | yes |
+| agents | yes | no | no | yes | no | no |
+| commands | yes | no | no | no | yes | yes |
+| hooks | yes | no | no | no | no | no |
+| mcp | yes | yes | yes | no | no | no |
+| allowed-tools | yes | no | no | no | yes | no |
+
+**Claude Code is the only harness that carries every kind**, which is why no plugin ever needs a `degrade.claude-code` block, and why it is the harness whose limits are least tested.
+
+## Why six parts and not one document
+
+| Choice | We do | We rejected | Because |
+|---|---|---|---|
+| Where the map lives | One spine page linking six system pages | One long architecture page | Six parts have six different readers. Somebody adding a harness reads one page, not a chapter of a document they must skim |
+| What a page covers | One part, its rules, and its seams | One page per source file | A page tracking a file is a changelog. The manifest page outlives whichever module happens to parse it |
+| Where decisions live | Separate pages, cited by conclusion | Decision text inline in the system pages | A decision is cited from several places. Restating it is how two copies drift |
+| Where environment facts live | One page per environment, same eight questions in the same order | A single comparison table | Somebody shipping to Cursor needs one page, not a column reconstructed from six tables |
+| Where the code lives | Foundry is one repository, taken whole | A marketplace, a bundle, a template repository, a package | See [Foundry is atomic and is never split](D5-Foundry-is-atomic-and-is-never-split) |
+
+## Assumptions
+
+| # | We assume | If this is wrong |
+|---|---|---|
+| 1 | No harness builds anything at install time | The published folder stops being the product, and half of Foundry's reason to exist goes with it |
+| 2 | A plugin's source layout is the author's business, not the tool's | Every plugin repository has to be rearranged whenever a harness changes, which is the failure this design was meant to prevent |
+| 3 | A harness's capability set changes slowly enough that a hand-written matrix stays true | A folder ships holding something the harness silently ignores, and the lock file cannot show it |
+| 4 | Two dependencies disagreeing about a third is rare | Refusing rather than picking a winner becomes an obstacle instead of a guard |
+| 5 | A publisher can hold a version steady long enough for a pin to mean something | Pins point at moving content and the whole fingerprint scheme records nothing useful |
+
+## Where this lives in the code
+
+| Claim | Where |
+|---|---|
+| Nothing resolves on a user's machine | `scripts/resolve.py`, stated in the module docstring as the reason the module exists |
+| A pin naming a moving target is refused | `scripts/resolve.py`, `MOVING_TARGETS`, refused in `read_manifest` |
+| A fingerprint covers sorted paths plus bytes | `scripts/resolve.py`, `fingerprint` |
+| `exclude` sees only the top level | `scripts/build.py`, `copy_own_content`, which walks the plugin root one level deep |
+| Nothing appears at the destination unless the build finished | `scripts/build.py`, `build`, which stages beside the destination and renames into place |
+| Adding a harness is one module and one registry line | `scripts/emitters/__init__.py`, `REGISTRY` |
+| Claude Code carries every kind | `scripts/emitters/claude_code.py`, `CAPABILITIES` |
+| Six hook moments exist, four of them universal | `scripts/emitters/contract.py`, `MOMENTS` and `COMMON_MOMENTS` |
+
+## Still open
+
+| # | Open question | Who decides |
+|---|---|---|
+| 1 | Where a plugin publishes its built folder, permanently. A branch, a tag, or a release. Whatever is chosen is what every catalog entry points at forever | Pi |
+| 2 | Whether Foundry ships one catalog naming Pi's plugins, or ships the ability for anyone to declare a catalog and holds none itself | Pi |
+| 3 | Whether `instructions` stays a target. It keeps only what `AGENTS.md` names and deletes the helpers those skills call | Pi |
+| 4 | Whether the build tool survives as it is, or is rewritten against these rules. It passes its tests and built six real plugins, and it also breaks the rule about bringing what you have | Pi |

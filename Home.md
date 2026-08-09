@@ -1,34 +1,38 @@
-# foundry wiki
+# Foundry wiki
 
-Durable ideas, architecture, and decisions behind foundry. Authored as a folder tree, published to the GitHub wiki — see [publishing](Meta-Publishing) for how it renders.
+**Foundry is a build tool.** It runs inside a plugin repository's own CI, once per release, and turns that repository's source into one finished folder per agent harness the plugin names. It holds no plugins of its own: every plugin lives in its own repository, with its own version and its own releases.
 
-> **New page?** Read `meta/` first, then copy the page template.
+## Start at [Architecture](Architecture)
 
-## Standards & vocabulary
+Six pages, one per part, each answering what it is, how it moves, why it is built that way rather than the obvious alternative, and what it assumes. That page is the map. Nothing under it is written to be read in order.
 
-- **[Glossary](Glossary)** — the shared vocabulary (nouns + verbs).
-- **[Meta](Meta-Organization)** — the wiki authoring rulebook: [organization](Meta-Organization) · [style](Meta-Style) · [writing](Meta-Writing) · [page template](Meta-Page-Template) · [publishing](Meta-Publishing).
-- **[Conventions](Conventions-Code-Documentation)** — engineering standards: [code documentation](Conventions-Code-Documentation) · [code style](Conventions-Code-Style).
+## This wiki is the source of truth for architecture
 
-## The repo
+Owner ruling, 2026-08-09. What Foundry is supposed to be lives here: the rules, the manifest format, how each part works and why. The repository keeps only what a person working in one file needs, and `docs/adr/` has been retired into [Decisions](Decisions).
 
-- **[Distribution](Distribution-Overview)** — how plugins are packaged, versioned, served.
-- **[Roadmap](Roadmap-Overview)** — what we want to build; parked / shelved ideas.
+Operating model: **wiki says why · issues say what and how · code is what is.**
 
-## Plugins — the built products
+The pages are written first and the code is written against them. That order is deliberate. The failures this wiki exists to prevent were all locally reasonable decisions with nothing to be measured against.
 
-- **[manifold](Manifold-Overview)** — the DB-canonical project compass.
-- **[crucible](Crucible-Overview)** — the lens × stance code-review system.
-- **[meditate](Meditate-Overview)** — reflective memory curation.
-- **[plan-orchestrator](Plan-Orchestrator-Overview)** — contract-DAG multi-agent orchestration.
-- **[cartographer](Cartographer-Overview)** — state-faithful session mapping (parked).
+## What is where
 
-## Libraries — shared across plugins
+| Layer | Pages | Use it when |
+|---|---|---|
+| **Spine** | [Architecture](Architecture) | You want to know what Foundry is, or which page to read next |
+| **Systems** | Six pages linked from the spine | You are working on one part and need its rules and its seams |
+| **Environments** | [Environments](Environments), then one page per harness | You are shipping to a harness and need to know what reaches it, how it installs, and what it cannot carry |
+| **Decisions** | [Decisions](Decisions) | You need to know whether something was already settled, or what was rejected and why |
+| **Vocabulary** | [Glossary](Glossary) | A word on a page is doing more work than it looks like |
+| **Rulebook** | [Page contract](Page-contract) · [Organization](Organization) · [Style](Style) · [Writing](Writing) · [Publishing](Publishing) · [Page template](Page-template) | You are writing a page here |
+| **Engineering** | [Code style](Code-style) · [Code documentation](Code-documentation) · [Process](Process) | You are writing code or planning work |
 
-- **[Libraries](Libraries-Overview)** — capabilities reused by more than one plugin, not shipped standalone.
+## Currency, stated honestly
 
-## Harnesses — the runtime we build on
+- Foundry is at **0.1.1**. The **system pages** were written 2026-08-09 against the code at that date.
+- The **environment pages** each carry the date their claims were last checked. This ecosystem moves faster than this wiki does, and two of the nine environments changed during the two-day survey the pages are drawn from.
+- **Stencil is decided and unbuilt.** Every mention of it says so.
+- **The plugin pages are gone.** crucible, manifold, meditate, plan-orchestrator and cartographer each live in their own repository now, and their documentation goes with them.
 
-- **[Claude Code](Claude-Code-Overview)** — its lifecycle, the hooks we design, guardrails, and field notes.
+## The one thing to know before trusting a page
 
-The wiki grows by adding folders. The folder tree is the index — see [organization](Meta-Organization).
+**Foundry currently breaks one of its own rules, and the pages say so rather than reading as settled.** A plugin is supposed to bring what it has unchanged, but `exclude` names only a top-level entry, so five plugin repositories were made to move their own files to fit the tool. Where a page describes something decided but not built, it is marked. A page that reads as settled throughout is lying, and that is worth reporting.

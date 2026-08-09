@@ -1,44 +1,48 @@
 # Glossary
 
-**The high-level taxonomy.** Core nouns and verbs used across foundry. Domain-specific jargon lives in that domain's pages (e.g. manifold's `verdict`, crucible's `lens`).
+The words that carry more weight than they look like they do. Everything here is used on more than one page.
 
-> **Status:** draft
+> **Status:** stable
 
-## Nouns — the things
+## The things
 
-| Noun | What it is |
-|------|-----------|
-| **bundle** | A self-contained plugin *source* under `bundles/<name>/` — one domain's skills, agents, hooks, server. |
-| **plugin** | The *built, installable* output materialized from a bundle into `plugins/<name>/`. |
-| **library** | Shared-capability target (`library/`) — a skill/agent lives here only when a 2nd bundle needs it. |
-| **marketplace** | The catalog (`.claude-plugin/marketplace.json`) that points installs at each plugin. |
-| **skill** | A packaged instruction set Claude invokes for a kind of task. |
-| **agent** | A subagent definition with its own tools/model. |
-| **hook** | A script the harness runs on an event (e.g. `PreToolUse`) to enforce or augment behavior. |
-| **MCP server** | A tool/resource server a bundle ships (in `server/`), declared via `.mcp.json`. |
-| **harness** | The runtime that runs the agent — Claude Code is foundry's; hooks attach to its lifecycle. |
+| Word | What it is |
+|---|---|
+| **plugin** | One repository, with its own version and its own releases, holding skills, agents, commands, hooks and MCP servers. Foundry holds none of them |
+| **manifest** | `foundry.plugin.yaml` at a plugin repository's root. The only file the build reads to decide what to ship. It never ships itself |
+| **harness** | An agent tool that reads a plugin: Claude Code, Codex, OpenCode, Pi, and the clients that read a portable package |
+| **target** | A harness named under `targets` in the manifest. One target, one folder |
+| **kind** | One of the six things a plugin may hold: skills, agents, commands, hooks, MCP servers, and the `allowed-tools` field inside a skill |
+| **content kind** | The four kinds that are directories: skills, agents, commands, hooks. The only four a dependency may hand over |
+| **neutral tree** | The staged copy of everything the plugin ships, assembled once, before any harness has been considered |
+| **emitter** | One module that turns a private copy of the neutral tree into one harness's folder |
+| **capability** | What one harness carries and what it cannot, declared per kind, exhaustively. Neither half is derived from the other |
+| **moment** | One of the six points a hook rule may name: `session-start`, `before-tool`, `after-tool`, `turn-end`, `before-compact`, `session-end` |
+| **rule** | One line in the neutral hook file: one guard, naming one moment and one script |
+| **fingerprint** | Sorted file paths plus their bytes, hashed, truncated to twelve hex characters |
+| **pin** | The fingerprint of a dependency's **source checkout**. Not the `contents` value in its lock file, which is a different tree and a different number |
+| **lock file** | `foundry.lock.json` inside a shipped folder. A record of what went in. **History, never an input to a later build** |
+| **release record** | `foundry.release.json` beside several folders. The one place a person can see that one harness's folder at a version is missing something another's is not |
+| **catalog** | The file a repository publishes to declare which plugins it offers. Every harness that has one uses a different filename at a different path |
+| **Stencil** | The template language for the markdown a plugin ships. Decided, and not built |
 
-## Verbs — the actions, and what they produce
+## The actions, and what each produces
 
-| Verb | Action | Produces |
-|------|--------|----------|
-| **bundling** | packaging a domain's capabilities as a self-contained bundle | a **bundle** |
-| **building** / materializing | `scripts/build.py` copies a bundle into `plugins/` | a **plugin** |
-| **promoting** | Rule of Three — move shared code up when a 2nd bundle needs it | a **library** entry |
-| **versioning** | bump the version in `plugin.json` | a new bundle version |
-| **releasing** | publish built plugins to the `release` branch | an installable artifact |
+| Word | Action | Produces |
+|---|---|---|
+| **resolving** | Settling which Foundry applies, which dependencies are in play, and the fingerprint of each | One settled answer, written down |
+| **staging** | Copying the plugin's own content and what its dependencies hand over into one tree | The **neutral tree** |
+| **pruning** | Removing every kind a harness cannot represent, before that harness's emitter runs | A tree holding only what that harness reads |
+| **emitting** | Writing one harness's manifest and file shapes into a private copy of the tree | One installable **folder** |
+| **binding** | Resolving a Stencil construct, at build time or on the installed machine | A rendered file beside its source |
 
-> **The distinction that trips people up:** *bundling* is the verb; a *bundle* is the noun it produces. Same for *building* → *plugin*.
+## The two words that get confused
 
-## Domain vocabularies
+**A drop is not a refusal.** A refusal stops the build. A drop is a loss the author already wrote down, which is then printed on every build and recorded inside the folder that has it. There is no third outcome, and Foundry never chooses between them: see [Loss policy](Loss-policy).
 
-Deeper terms live with their domain:
-
-- **manifold** — node, goal-graph, verdict, revision, trajectory, spec-audit, drift-report, next-leaves → [manifold/](Manifold-Overview)
-- **crucible** — lens, stance, hat, wardrobe → [crucible/](Crucible-Overview)
-- **meditate** — cell, atom, store, scope tier → [meditate/](Meditate-Overview)
-- **cartographer** — session map, reducer → [cartographer/](Cartographer-Overview)
+**A pin is not a version.** A version is a claim an author makes. A pin is a fingerprint, and it is a fact about bytes.
 
 ## See also
 
-- [Distribution](Distribution-Overview) · [Organization](Meta-Organization)
+- [Architecture](Architecture) for what the six parts are.
+- [Environments](Environments) for what each harness carries.

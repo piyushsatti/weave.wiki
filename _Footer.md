@@ -1,1 +1,1 @@
-Part of the [foundry wiki](Home) · see [meta](Meta-Organization) before adding a page.
+Authored here and nowhere else. Foundry's architecture lives in this wiki · the repository is [piyushsatti/foundry](https://github.com/piyushsatti/foundry).

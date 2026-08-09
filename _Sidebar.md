@@ -1,65 +1,59 @@
-### foundry wiki
+**[Home](Home)**
 
-- [Home](Home) · [Glossary](Glossary)
+**Start here**
 
-**Meta**
-- [Organization](Meta-Organization)
-- [Style](Meta-Style)
-- [Writing](Meta-Writing)
-- [Page template](Meta-Page-Template)
-- [Publishing](Meta-Publishing)
+- [Architecture](Architecture)
 
-**Conventions**
-- [Code documentation](Conventions-Code-Documentation)
-- [Code style](Conventions-Code-Style)
+**Systems**
 
-**Distribution**
-- [Overview](Distribution-Overview)
-- [Bundling](Distribution-Bundling)
-- [Versioning](Distribution-Versioning)
+*What a plugin declares*
+- [Manifest](Manifest)
+- [Resolution](Resolution)
 
-**Roadmap**
-- [Overview](Roadmap-Overview)
-- [Session Message Bus](Roadmap-Session-Message-Bus)
-- [Docs context retrieval](Roadmap-Docs-Context-Retrieval)
+*What the build does*
+- [Build](Build)
+- [Emitters](Emitters)
+- [Loss policy](Loss-policy)
 
-**manifold**
-- [Overview](Manifold-Overview)
-- [Foundations](Manifold-Foundations)
-- [Data model](Manifold-Data-Model)
-- [The three checks](Manifold-Checks)
-- [Trajectory](Manifold-Trajectory)
-- [Human comprehension](Manifold-Human-Comprehension)
-- [Coordination](Manifold-Coordination)
-- [Positioning](Manifold-Positioning)
-- [Orchestrator boundary](Manifold-Orchestrator-Boundary)
-- [Decisions](Manifold-Decisions)
+*Not built yet*
+- [Stencil](Stencil)
 
-**crucible**
-- [Overview](Crucible-Overview)
-- [Methodology](Crucible-Methodology)
+**Environments**
 
-**meditate**
-- [Overview](Meditate-Overview)
-- [Memory model](Meditate-Memory-Model)
-- [Operation algebra](Meditate-Operation-Algebra)
-- [Execution contract](Meditate-Execution-Contract)
-- [Decisions](Meditate-Decisions)
+- [Overview](Environments)
 
-**plan-orchestrator**
-- [Overview](Plan-Orchestrator-Overview)
-- [Progress tracker](Plan-Orchestrator-Progress-Tracker)
-- [Handoff pattern](Plan-Orchestrator-Handoff-Pattern)
+*Foundry emits a folder*
+- [Claude Code](Claude-Code)
+- [Agent Plugins](Agent-Plugins)
+- [Codex](Codex)
+- [OpenCode](OpenCode)
+- [Pi](Pi)
+- [Instruction files](Instruction-files)
 
-**cartographer**
-- [Overview](Cartographer-Overview)
+*Reached through a folder Foundry already emits*
+- [Cursor](Cursor)
+- [Copilot and VS Code](Copilot)
+- [Kiro](Kiro)
+- [Gemini CLI](Gemini)
 
-**libraries**
-- [Overview](Libraries-Overview)
+*Not reached*
+- [Windsurf](Windsurf)
 
-**Claude Code**
-- [Overview](Claude-Code-Overview)
-- [Lifecycle](Claude-Code-Lifecycle)
-- Hooks — [Overview](Claude-Code-Hooks-Overview) · [Guard](Claude-Code-Hooks-Guard-Hooks) · [Session](Claude-Code-Hooks-Session-Hooks) · [Quality](Claude-Code-Hooks-Quality-Hooks) · [Logging](Claude-Code-Hooks-Logging-Hooks) · [Compaction](Claude-Code-Hooks-Compaction-Hooks)
-- Guardrails — [Overview](Claude-Code-Guardrails-Overview) · [Permission pipe](Claude-Code-Guardrails-Permission-Pipe)
-- Field notes — [Clipboard / OSC 52](Claude-Code-Field-Notes-Clipboard-Osc52) · [Worktree context](Claude-Code-Field-Notes-Worktree-Context)
+**[Decisions](Decisions)**
+
+**Reference**
+
+- [Glossary](Glossary)
+- [Process](Process)
+
+*Writing a page here*
+- [Page contract](Page-contract)
+- [Organization](Organization)
+- [Style](Style)
+- [Writing](Writing)
+- [Publishing](Publishing)
+- [Page template](Page-template)
+
+*Writing code*
+- [Code style](Code-style)
+- [Code documentation](Code-documentation)
