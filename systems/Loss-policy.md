@@ -33,7 +33,9 @@ One function, in the framework, run once per harness before anything is emitted.
 | `degrade.<harness>.drop` | Pre-authorises the loss of a whole kind on one harness | Name a harness outside `targets`. A waiver nobody reads is a misspelling that looks like a decision |
 | `only: [harness]` on a rule | Pre-authorises the absence of one rule from the harnesses not named | Be used to get a moment past a harness by removing hooks everywhere else |
 | The refusal text | Names the kind, the harness, the manifest path, and both ways forward | Name only the problem. A refusal with no next step is a bug |
-| The record | Prints every drop on every build, and writes it into the lock file and the release record | Fall silent because the loss was agreed to months ago. It is still a loss shipping today |
+| The record | Prints every drop on every build and writes it into that folder's own lock file. A release holding more than one harness folder gets the release record beside them as well | Fall silent because the loss was agreed to months ago. It is still a loss shipping today |
+
+**The lock file is the record that always exists, and the release record is a multi-harness artefact.** With one harness named the build writes the plugin folder itself, which is what every existing marketplace listing points at, and a drop there is printed and written into that folder's lock file with no release record anywhere. The release record exists so two folders can be compared, saying that the Pi folder at one version has no MCP server while the Claude Code folder at the same version does, and with one folder there is nothing for it to compare. A `claude-code`-only build cannot reach a drop of either grain: Claude Code's `cannot` is empty, and a rule's `only` may not name a harness outside `targets`.
 
 ## How it moves
 
@@ -46,7 +48,7 @@ flowchart TB
   d[A kind the tree declares] --> c{Does this harness carry it?}
   c -->|yes| ship[It ships]
   c -->|no| w{Named under degrade.drop?}
-  w -->|yes| rec[Record the drop: print, lock file, release record]
+  w -->|yes| rec[Record the drop: print, lock file, release record when there is one]
   w -->|no| ref[Refuse: name both ways forward]
 ```
 
@@ -114,7 +116,8 @@ The neutral hook key is `at`, not `on`, because YAML 1.1 turns a bare `on:` into
 | One rule is refused or recorded on its own | `scripts/emitters/__init__.py`, `assess_rules` |
 | Behaviour-changing losses are the emitter's to refuse | `scripts/emitters/__init__.py`, `assess` docstring, and `scripts/emitters/contract.py` module docstring |
 | Every drop is printed on every build | `scripts/build.py`, `main` |
-| Every drop is written into the lock file and the release record | `scripts/build.py`, `write_lock` and `write_release` |
+| Every drop is written into that folder's lock file | `scripts/build.py`, `write_lock` |
+| The release record is written only when the build names more than one harness | `scripts/build.py`, `build`, which calls `write_release` on that condition, and the comment on `RELEASE_NAME` |
 | Six moments, four of them universal | `scripts/emitters/contract.py`, `MOMENTS` and `COMMON_MOMENTS` |
 | A bare `on:` key is refused by name | `scripts/emitters/contract.py`, `COERCED` |
 

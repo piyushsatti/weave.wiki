@@ -50,11 +50,11 @@ Anything that has to reach repositories already created belongs in the build too
 
 ## Still open
 
-These were open when the decision was accepted and are open now. The first is the sharpest, and it is a defect rather than a question: a pin and the thing it is checked against are measured over two different trees, so the first plugin dependency anybody writes is refused on a pin that was correct.
+These were open when the decision was accepted and are open now. The first is the sharpest, and it is a defect rather than a question: a pin and the check measure the same tree, and that tree moves the first time anybody builds inside the dependency's checkout, so a pin that was correct is refused.
 
 | # | Open question | Who decides |
 |---|---|---|
-| 1 | A pin is meant to be the `contents` fingerprint out of a dependency's lock file, which names that dependency's built folder. The check compares it against a fingerprint of the dependency's source directory as found at build time. Those are two different trees, so a correct pin is rejected, and this blocks the first plugin-to-plugin dependency | Pi |
+| 1 | A pin names the fingerprint of the dependency's source checkout, and `check_pins` in `resolve` compares it against a fingerprint of that same checkout, so the two never measure different trees. The checkout moves instead: `--out dist` is the command the template hands everybody, and the output directory it writes sits inside the source and so inside the fingerprint, so a dependency that has been built once refuses a pin read from that same source freshly cloned. `.foundry`, the cache the bootstrap stub writes, is exempt in `SKIP_DIRS` for exactly this reason, and an output directory cannot be, because `--out` takes any name and treating `dist` as special would be a guess about somebody else's repository. What is open is whether anything is done beyond telling people to build outside the tree, or delete the output, before reading a pin | Pi |
 | 2 | `docs/migrations/` does not exist, although the build's own refusal on a first-number change already names a file inside it | Pi |
 | 3 | Where the extracted plugins, the shared review skills, the manifold package and the web application land | Pi, in a later session |
 | 4 | Whether a single plugin repository still publishes its built folder to a `release` branch, served by a marketplace `git-subdir` source, now that the one-repository-for-everything version of that shape is superseded | Pi |

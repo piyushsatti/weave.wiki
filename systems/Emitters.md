@@ -1,6 +1,6 @@
-# One module per harness, and adding a harness changes nothing else
+# One module per harness, and a new harness is named in three places that refuse it and one that does not
 
-An emitter turns a private copy of the neutral tree into one harness's folder. Adding a harness is one module and one registry line, which is the test of whether the seam is in the right place.
+An emitter turns a private copy of the neutral tree into one harness's folder. Adding a harness is one module, one registry line, and one row in the CI check that states what that folder must hold. Resolution, copying and fingerprinting do not change, and that is the test of whether the seam is in the right place.
 
 > **Status:** stable
 
@@ -11,6 +11,7 @@ An emitter turns a private copy of the neutral tree into one harness's folder. A
 - **An emitter never sees content its harness cannot carry.** Pruning happens in the framework, before dispatch, which is what keeps every emitter free of loss logic.
 - **No harness folder holds a file that harness does not read.** An unread file is outside whatever that harness validates and inside the folder's fingerprint, so it ships and the record cannot explain it.
 - A registered harness whose emitter is unwritten produces a refusal that says so plainly, not a traceback that reads as a defect in the plugin.
+- **The third place a harness is named is a CI check row, and that duplication is deliberate.** `.github/checks/harnesses.py` states what each folder holds and forbids, read from the harness's own documentation and never from the module that satisfies it.
 
 ## The patterns this instantiates
 
@@ -20,7 +21,8 @@ An emitter turns a private copy of the neutral tree into one harness's folder. A
 | Capability matrix, exhaustive by construction | use | Every kind answered either way, checked before dispatch |
 | Two statements of one fact, cross-checked | use | The registry line and the module's own `TARGETS` are read against each other |
 | Strategy pattern | use | The framework owns the algorithm; the module owns one harness's file shapes |
-| Emitter-local loss handling | rejected | The whole loss policy lives in the framework. An emitter decides nothing about kinds, and its own refusals are about what is inside a file |
+| Emitter-local loss handling | rejected | The whole loss policy lives in the framework. An emitter decides nothing about kinds, and its own refusals are about what the tree turned out to hold |
+| Independent restatement as a check | use | `.github/checks/harnesses.py` names each folder's shape again, from the harness's documentation, and imports nothing from `scripts/` |
 
 ## What an emitter is
 
@@ -34,7 +36,9 @@ A module beside `scripts/emitters/__init__.py` declaring two names and one funct
 | `emit` | Writes that harness's folder, in place, in the tree it was given | Resolve, fetch, reorder, or reach outside that tree |
 | The framework | Owns the registry, the loss policy, pruning, and the skill depth rule | Know what any harness's files look like |
 
-**A `Cannot` reason is written as a statement about the harness**, lowercase and without a full stop, because it is read into a refusal as "... is declared in `<manifest>`, and `<why>`." So: "Pi has no MCP surface", never "Foundry cannot emit MCP for Pi".
+**A `Cannot` reason is one lowercase clause with no full stop**, because it is read into a refusal as "... is declared in `<manifest>`, and `<why>`."
+
+**The clause names whichever party the gap actually belongs to, and that is almost always the harness**: "Pi has no MCP surface", never "Foundry cannot emit MCP for Pi". The exception is a harness that does publish a surface Foundry has chosen not to emit, and there the clause has to say Foundry. OpenCode's `commands` reads "Foundry does not emit OpenCode's own command format", because OpenCode publishes one and its documentation contradicts itself about whether the body or the `template` key is the template, so emitting a file that harness might reject is worse than declaring the gap. **A refusal that says something untrue about a harness is a bug in the same way a silent drop is**, and that outranks the preference for naming the harness.
 
 ## How it moves
 
@@ -61,22 +65,28 @@ flowchart LR
 
 **Claude Code carries every kind**, so no plugin ever needs a `degrade.claude-code` block. Every other column is a set of facts about that harness, each with a reason recorded in its `Cannot`.
 
-## The two things an emitter decides for itself
+## An emitter decides everything that is not a kind
 
-Everything about **kinds** is the framework's. An emitter raises its own refusal only for things that depend on what is inside a file:
+Everything about **kinds** is the framework's, and that is the whole of the split. An emitter raises its own refusal for the rest, which is everything that cannot be settled until the tree has been read:
 
 | Emitter decides | Example |
 |---|---|
 | A transport its harness rejects | An MCP server declared in a form that harness cannot start |
 | A matcher or a guard whose meaning would change | A blocking hook a harness can only express as advisory |
+| Whether a thing on disk is a shape its harness loads | A loose `skills/<name>.md`, which Pi discovers and OpenCode never opens |
+| Whether a path it is about to write is already taken | The plugin's own root `plugin.json`, or its own `prompts/` where Pi's commands have to go |
+| Whether what the folder would carry adds up to anything | An `AGENTS.md` that would name no skill and no command |
 
-The rule behind the split: **a loss that reduces a package can be waived, and a loss that changes behaviour cannot.** A guard that fails open is not a smaller package, it is a different one.
+A kind is decided from the manifest and the capability before any file is opened, so the framework settles it once for every harness. **Not one of the rows above is knowable that early**, which is why each belongs to the module looking at the tree.
+
+Waivability is a separate line and it is drawn elsewhere: **a loss that reduces a package can be waived, and a loss that changes behaviour cannot.** A guard that fails open is not a smaller package, it is a different one.
 
 ## Why this way, and not the other way
 
 | Choice | We do | We rejected | Because |
 |---|---|---|---|
-| Where the seam sits | After the tree is complete, before any lock file is written | Per-harness assembly from the source | Adding a harness would then touch resolution, copying and checks, and the seam would not be a seam |
+| Where the seam sits | After the tree is complete, before any lock file is written | Per-harness assembly from the source | Adding a harness would then touch resolution and copying. Today it touches neither: one module, one registry line, and one check row |
+| Whether the CI check reads the emitters | A hand-written row per harness in `.github/checks/harnesses.py` | Deriving each folder's expected shape from `CAPABILITIES` | A check that asked the emitters what they write would agree with every change, including a wrong one. Nothing under `.github/checks/` imports anything from `scripts/`, and a target with no row stops CI rather than being skipped |
 | How a capability is declared | Both `carries` and `cannot`, exhaustively | Derive `cannot` from everything not in `carries` | A kind added later would be silently carried by every harness nobody re-read |
 | Where pruning happens | Once, in the framework | In each emitter | It is identical for every harness. What differs is the list of kinds, which the emitter already declared |
 | Registry and `TARGETS` | Both exist, and are cross-checked | One source of truth | The registry maps names to modules and a module states what it claims. Reading them against each other turns drift into a build failure rather than a harness that is listed and never emitted |
@@ -88,7 +98,7 @@ The rule behind the split: **a loss that reduces a package can be waived, and a 
 | # | We assume | If this is wrong |
 |---|---|---|
 | 1 | A hand-written capability matrix stays true as harnesses change | A folder ships holding something the harness silently ignores, and no fingerprint or lock file can show it |
-| 2 | Six kinds cover what any harness needs to be told about | A new kind means touching every emitter, and the exhaustiveness check turns that into six build failures at once, which is the intended behaviour |
+| 2 | Six kinds cover what any harness needs to be told about | A new kind means touching all four modules, and every capability left unanswered becomes a refusal calling itself a Foundry defect. One build stops on the first harness in `targets` whose module was not updated and names that one, so the gaps surface one build at a time, and a harness the plugin did not name is never asked. Foundry's own suite is where the whole set goes red together |
 | 3 | A harness's file shapes are stable enough to encode in a module | Emitters need versioning against harness releases, which nothing here provides |
 | 4 | Emitting to a harness nobody uses costs nothing but the module | Dead targets accumulate and the matrix stops being read as a set of facts |
 
@@ -99,6 +109,7 @@ The rule behind the split: **a loss that reduces a package can be waived, and a 
 | The registry maps a harness to the module that emits it | `scripts/emitters/__init__.py`, `REGISTRY` |
 | Registry and `TARGETS` are read against each other | `scripts/emitters/__init__.py`, `load` |
 | A capability answering for only some kinds is refused | `scripts/emitters/__init__.py`, `capability`, using `Capability.missing` and `Capability.doubled` |
+| One build stops on the first named harness whose capability is short | `scripts/emitters/__init__.py`, `plan`, which asks `assess` per target, and `capability`, which raises on the first unanswered kind |
 | A hook-carrying harness must express the four common moments | `scripts/emitters/__init__.py`, `check_moments` |
 | Pruning happens before the module runs | `scripts/emitters/__init__.py`, `run` |
 | No harness folder may hold a file that harness does not read | `scripts/emitters/__init__.py`, `prune` |
@@ -107,11 +118,18 @@ The rule behind the split: **a loss that reduces a package can be waived, and a 
 | The shape every emitter declares | `scripts/emitters/contract.py`, `Capability` and `Cannot` |
 | Claude Code carries every kind | `scripts/emitters/claude_code.py`, `CAPABILITIES` |
 | Agent Plugins 1.0.0 defines no agent, command or hook component | `scripts/emitters/agent_plugins.py`, `CAPABILITIES` |
+| The one `Cannot` reason that names Foundry, and why it is the true one | `scripts/emitters/skills_tree.py`, `CAPABILITIES` for `opencode`, argued in the module docstring |
+| An emitter refuses a shape on disk, an occupied path, and an index that came out empty | `scripts/emitters/skills_tree.py`, `check_every_skill_is_a_directory_holding_a_skill_file` and `check_prompts_is_free`, and `scripts/emitters/instructions.py`, `refuse_to_name_nothing` |
+| The three places a harness is named that refuse it when it is missing | `scripts/emitters/__init__.py`, `REGISTRY`, the module's own `TARGETS`, and `.github/checks/harnesses.py`, `HARNESS` |
+| The fourth place, which reports nothing when it is missing | `tests/scripts/test_emitters.py`, `ALL_TARGETS` and the expected-files map beside it, both written out by hand. A seventh harness added without touching them ships untested and no check says so. [Architecture](Architecture) calls this the real gap |
+| The check restates the emitters on purpose and imports nothing from them | `.github/checks/harnesses.py`, module docstring |
+| A target with no check row stops CI rather than being passed over | `.github/checks/harnesses.py`, `row` |
+| Resolution does not change when a harness is added | `scripts/resolve.py`, `DEFAULT_TARGETS`, which names `claude-code` and is what a manifest with no `targets` gets |
 
 ## Still open
 
 | # | Open question | Who decides |
 |---|---|---|
-| 1 | Whether `instructions` stays a target. It keeps only what `AGENTS.md` names and removes the helpers those skills call | Pi |
+| 1 | Whether `instructions` stays a target. It keeps every file beside a `SKILL.md`, so skill helpers survive, and removes the non-markdown helpers sitting under `commands/` | Pi |
 | 2 | Whether a harness's capability should be discovered from that harness's own schema rather than hand-written here | Pi |
 | 3 | Whether an emitter should be versioned against the harness release it targets | Pi |

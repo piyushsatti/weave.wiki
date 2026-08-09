@@ -9,7 +9,7 @@ The one thing Foundry emits that nobody installs. From the moment it lands, no l
 - **This is not a package and nobody installs it.** A person copies these files into a repository, and from that moment nothing installs, updates or removes them. A later version of the plugin does not reach the copy.
 - **No surveyed harness lets a package carry a repository instructions file.** Claude Code's plugin reference states plainly that a `CLAUDE.md` at a plugin root is not loaded as project context, and that plugins contribute through skills, agents and hooks instead.
 - Three filenames are written, because three harnesses read three different names.
-- **The folder holds only what its instruction file names**, which is why the target is still open: it keeps the skills and commands and removes the helpers those skills call.
+- **The folder holds only what its instruction file names**, kept at directory grain for a skill and at file grain for a command. A skill's helpers survive because its whole directory does; a non-markdown helper under `commands/` does not.
 - A repository already holding a file of one of these names has a merge to do, and the file itself says why there are three.
 
 ## What Foundry emits for it
@@ -63,4 +63,4 @@ Nothing loads. The prose is read or it is not.
 
 ## Unknowns
 
-**Whether this target should exist at all is open.** It keeps only what its instruction file names and removes the helper skills those skills call, which produces a folder whose skills cannot run. The decision is Pi's, and it is recorded on [Emitters](Emitters) and on [Architecture](Architecture) as an open question.
+**Whether this target should exist at all is open.** A skill's own directory survives whole, helpers included, because `keep_only` skips an entry already in `wanted` and each skill's directory is put there. What is removed is a non-markdown helper sitting under `commands/`, since commands are named as individual markdown files. The decision is Pi's, and it is recorded on [Emitters](Emitters) and on [Architecture](Architecture) as an open question.

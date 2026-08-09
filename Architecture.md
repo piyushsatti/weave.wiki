@@ -31,26 +31,41 @@ Foundry turns one plugin repository's source into one finished folder per agent 
 |---|---|---|
 | [Manifest](Manifest) | Declares what a plugin ships, which harnesses it names, and which losses its author accepts | Ship itself, or let a missing field be inferred from the file tree |
 | [Resolution](Resolution) | Settles which Foundry version applies, which dependencies are in play, and the fingerprint of each | Run anywhere but where the plugin is published, pick a winner between two disagreeing pins, or read a lock file back as an input |
-| [Build](Build) | Turns a source checkout into one neutral tree, then checks collisions, `provides` and skill depth | Let any harness's limits shape the neutral tree, or leave anything at the destination when it refuses |
+| [Build](Build) | Turns a source checkout into one neutral tree, then checks collisions, `provides`, skill depth and the neutral hook rules | Let any harness's limits shape the neutral tree, or leave anything at the destination when it refuses |
 | [Emitters](Emitters) | Turns a private copy of the neutral tree into one harness's folder | Decide kind-level loss, resolve, fetch, reach outside the tree it was handed, or touch a fingerprint |
 | [Loss policy](Loss-policy) | Sends every kind a harness cannot carry to one of two outcomes, refuse or record, and assesses every harness before a folder is written | Invent a third outcome, decide between the two itself, or leave half a release behind |
 | [Stencil](Stencil) | Renders a plugin's own markdown, binding once at build time and once on the installed machine. **Decided, unbuilt** | Fetch anything, assemble a folder, or read outside the folder it was installed into |
 
 ## How a build moves
 
-One source checkout in, one folder per harness out. Every step to the left of the seam knows nothing about any harness.
+One source checkout in, one folder per harness out. No step before `plan` loads a harness or asks one what it can carry.
 
 ```mermaid
 flowchart LR
   src[Source checkout] --> res[Resolve: version, pins, fingerprints]
   res --> neutral[One neutral tree]
-  neutral --> checks[Collisions, provides, skill depth]
+  neutral --> checks[Collisions, provides, depth, hook rules]
   checks --> plan[Plan the losses for every harness]
   plan --> emit[Emit one folder per harness]
   emit --> out[Folders plus a release record]
 ```
 
-The seam sits between `plan` and `emit`. Adding a harness means one module beside `scripts/emitters/__init__.py` and one line in its registry, and nothing else in Foundry changes. That is the test of whether the seam is in the right place.
+**The seam is `plan`, and it is not the boundary of `scripts/emitters/`.** `plan` is the first step that asks a harness what it can carry, because it reads every named harness's capability set before a single folder is written. Two checks run before it and live in that package anyway: the skill depth check in `scripts/emitters/__init__.py` and the neutral hook rule check in `scripts/emitters/contract.py`, both called from `build` after `check_provides`.
+
+Neither of those breaks the seam, and the hook rule check is the interesting one. It is handed the names in `targets` so that a rule reserved for a harness the plugin does not build is refused rather than left to fire nowhere. **A name is not a capability**, and nothing before `plan` looks one up.
+
+### Adding a harness is one module, one registry line and one row in the checks table
+
+**Inside `scripts/` the seam holds, and a test proves it.** `AnOnlyLimitedRuleIsADropNotARefusal` in `tests/scripts/test_emitters.py` registers a synthetic harness by patching `emitters.REGISTRY` and `sys.modules` and nothing else, and that harness runs the whole way through resolution, planning, pruning, emitting, its lock file and the release record. **Outside `scripts/` it does not hold**: two more places in Foundry know the set of harnesses by hand.
+
+| Where | What a seventh harness needs | If it is missed |
+|---|---|---|
+| `scripts/emitters/<harness>.py` | The module: `TARGETS`, `CAPABILITIES` and `emit` | There is nothing to emit with |
+| `scripts/emitters/__init__.py`, `REGISTRY` | One line naming that module | `NO SUCH TARGET`, which lists what Foundry does emit |
+| `.github/checks/harnesses.py`, `HARNESS` | One row saying which manifest the folder holds and what it must never hold | `shipped.py` refuses and names the file to edit. `conformance.py` indexes `HARNESS[target]` with no guard, so it raises `KeyError` instead |
+| `tests/scripts/test_emitters.py` | Its name in `ALL_TARGETS`, in `WAIVED`, in the expected-files map and in the nested-skill matrix | Nothing. The suite stays green and the harness ships with no coverage |
+
+**The checks row is deliberate and is not a leak in the seam.** Its own docstring says the table states what the emitters state on purpose, because a check that asked the emitters what they wrote would agree with every change including a wrong one, and that nothing under `.github/checks/` may import from `scripts/`. **The test enumerations are the real gap**, because they are the one row above whose omission nothing reports.
 
 ## How a folder reaches somebody
 
@@ -69,10 +84,12 @@ flowchart LR
 
 | Seam | On one side | On the other | What crosses it |
 |---|---|---|---|
-| Resolution to build | Versions, pins, fingerprints | Files on disk | One settled answer, written down |
+| Resolution to build | Versions, pins, fingerprints | Files on disk | Two things: the settled answer, and the manifest, which the build reads again for itself |
 | Build to emitters | The neutral tree, harness-blind | One folder per harness | A staged tree and a manifest, nothing else |
 | Framework to emitter | The loss policy, pruning, skill depth | What one harness's files look like | A pruned copy of the tree. An emitter never sees a kind its harness cannot carry |
 | Build time to run time | What the publisher knows | What only the installed machine knows | Stencil, and nothing else. This seam is decided and unbuilt, and it exists on Claude Code only |
+
+**Only the resolution half of the first seam is written down.** The settled answer names the plugin, its version, the chosen Foundry, the Foundry that ran the build and every dependency with its fingerprint, and it is what each folder's lock file is built from. The manifest crosses beside it carrying `targets`, `degrade`, `exclude`, `provides` and the plugin root, and `build` reads it for itself rather than being handed the copy resolution already read. A lock file therefore records what was resolved, which harness that folder is for and what that folder dropped, and no other manifest field reaches it.
 
 **The build-time-to-run-time seam is scoped to Claude Code, and widening it is not planned.** Stencil's run-time half runs where Foundry can express a hook, and Claude Code is the only harness Foundry has a hook vocabulary for. **Support for the other five is not considered now, and may or may not come.**
 
@@ -122,7 +139,10 @@ Read down a column to see one harness. Read across a row to see where a kind can
 | A fingerprint covers sorted paths plus bytes | `scripts/resolve.py`, `fingerprint` |
 | `exclude` sees only the top level | `scripts/build.py`, `copy_own_content`, which walks the plugin root one level deep |
 | Nothing appears at the destination unless the build finished | `scripts/build.py`, `build`, which stages beside the destination and renames into place |
-| Adding a harness is one module and one registry line | `scripts/emitters/__init__.py`, `REGISTRY` |
+| The build reads the manifest itself, beside the resolution answer | `scripts/build.py`, `build`, which calls `resolve` and then `read_manifest` |
+| `plan` is the first step that names a harness | `scripts/emitters/__init__.py`, `plan`, which asks `capability` about every target |
+| Adding a harness inside `scripts/` is one module and one registry line | `scripts/emitters/__init__.py`, `REGISTRY`, and the synthetic harness in `tests/scripts/test_emitters.py`, `AnOnlyLimitedRuleIsADropNotARefusal` |
+| A harness Foundry emits also needs a row in the checks table | `.github/checks/harnesses.py`, `HARNESS`, and the refusal in `row` |
 | Claude Code carries every kind | `scripts/emitters/claude_code.py`, `CAPABILITIES` |
 | Six hook moments exist, four of them universal | `scripts/emitters/contract.py`, `MOMENTS` and `COMMON_MOMENTS` |
 
@@ -132,5 +152,5 @@ Read down a column to see one harness. Read across a row to see where a kind can
 |---|---|---|
 | 1 | Where a plugin publishes its built folder, permanently. A branch, a tag, or a release. Whatever is chosen is what every catalog entry points at forever | Pi |
 | 2 | Whether Foundry ships one catalog naming Pi's plugins, or ships the ability for anyone to declare a catalog and holds none itself | Pi |
-| 3 | Whether `instructions` stays a target. It keeps only what `AGENTS.md` names and deletes the helpers those skills call | Pi |
+| 3 | Whether `instructions` stays a target. It keeps the three instruction files, each named skill's directory whole and every markdown file under `commands/`, and deletes everything else, including a helper sitting beside a command | Pi |
 | 4 | Whether the build tool survives as it is, or is rewritten against these rules. It passes its tests and built six real plugins, and it also breaks the rule about bringing what you have | Pi |

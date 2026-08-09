@@ -34,16 +34,16 @@ Two facts follow, and they are the whole architecture:
 | A grouping directory under `skills/` | Agent Plugins and Gemini CLI read one level; Claude Code, Pi and OpenCode recurse. It would ship intact on part of the list and hide every skill under it on the rest |
 | A build deciding on its own to drop something | A declared kind a harness cannot represent stops the build, or the loss was pre-authorised and is recorded. There is no third outcome |
 | A credential published in a release asset | A value inside `env` is always a `${VAR}` placeholder, never the value itself |
-| A build failing in a stranger's CI because Foundry grew a dependency | The schema validator lives in `tests/` and never in `scripts/`, and the build imports nothing beyond pyyaml |
+| A build failing in a stranger's CI because Foundry grew a dependency | The build imports nothing beyond pyyaml. No JSON Schema library is installed anywhere in the repository, and the one check that reads a published schema is a CI check under `.github/checks/`, never anything under `scripts/` |
 
 ## Consequences
 
-- **The build tool splits in two.** An assemble half that knows about no harness, and an emit half that knows about exactly one. Adding a harness is one module and one registry line.
+- **The build tool splits in two.** An assemble half, and an emit half that knows about exactly one harness. The assemble half asks no harness what it can carry, though it does read the names in `targets` once, to refuse a hook rule reserved for a harness the plugin does not build. Adding a harness is one module, one registry line, and one row in the checks table, as [Emitters](Emitters) sets out.
 - **The `$schema` value is pinned to the 1.0.0 constant.** A client hard-fails on any other version rather than falling back, so a specification revision is a Foundry second-number bump, not a silent follow.
 - The Claude Code emitter started as an extraction whose output was byte for byte what came before it. Every shipped fingerprint was measured on those bytes, and one changed byte invalidates every pin written against one, silently, on a machine Foundry cannot see.
 - That folder has moved twice since, both before 0.1.0: once when the neutral MCP and hook files started being translated into the ones Claude Code actually reads, and once when placeholder dot files stopped shipping. Both were fixing silent drops.
 - A hook rule's `run` is a path to a file inside the plugin, never a shell line, so the build can check at build time that the hook has something to run.
-- **The schema validator lives in `tests/` and never in `scripts/`.** The build runs in strangers' CI, so it may import nothing a plugin author did not install, and the emitters hand-code the constraints they have to satisfy anyway to emit valid output.
+- **The schema check lives in Foundry's own CI and never in `scripts/`.** It is `conformance` under `.github/checks/`, and it fetches the published Agent Plugins 1.0.0 schema at run time rather than vendoring a copy, because a vendored copy keeps agreeing with itself while the published one moves, and a failed fetch fails the job because red means the manifest is unproven. `scripts/` is barred because the build runs in strangers' CI and may import nothing a plugin author did not install, and the rule suite under `tests/` is not the place either: no JSON Schema library is installed anywhere in the repository, and nothing under `tests/` reads a schema or reaches the network. So that one file hand-implements the keywords the fetched schema uses and stops the job on a keyword it does not implement, and the emitters hand-code the constraints they have to satisfy anyway to emit valid output.
 - Several folders sit inside one release under one version number. One tag, one resolution answer, each folder independently installable.
 
 ## A secret inside `env` is the one loss nothing can take back
