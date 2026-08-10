@@ -86,7 +86,7 @@ flowchart LR
 
 **It runs in two halves, and only one of them is automated.** The committed fixtures under `tests/fixtures/` run as the `repos` job in CI, and they carry the nested paths, globs, negation and precedence the template has none of. Whatever a gitignored local file names runs only where somebody has those repositories checked out. **The list of repositories and the baselines recorded from them are both gitignored**, for the same reason [Foundry holds no plugins](D1-Foundry-holds-no-plugins) gives: publishing either would be Foundry naming its own consumers. The automated half widens the day those repositories have remotes a job can clone.
 
-**Foundry's own CI runs on every push to `main` and on every pull request today.** A decision to instead wake the gate on a pushed tag, proving one commit before tagging it as the release, is made and not yet built: see [Process](Process).
+**Foundry's own CI wakes on a pushed tag and on nothing else.** A disposable tag proves a commit, then the version tag goes on that same commit. Nothing validates `main`, which is the accepted cost of not spending Actions minutes on work nobody is about to ship: see [Process](Process).
 
 ## The seams that matter
 

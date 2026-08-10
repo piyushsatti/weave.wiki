@@ -22,13 +22,13 @@ Which way a thing travels is decided by whether it can still be fixed once the r
 
 | Kind | Contents | Delivery | Updating |
 |---|---|---|---|
-| Starting shape | Directory layout, CI workflow, the plugin `CLAUDE.md`, an empty manifest, the bootstrap stub | Copied once, when the repository is created | Rare, and only by a hand merge from Foundry |
+| Starting shape | Directory layout, CI workflow, the plugin `CLAUDE.md`, an empty manifest, the bootstrap stub, the `/feedback` skill | Copied once, when the repository is created | Rare, and only by a hand merge from Foundry |
 | Build tool | `resolve.py`, `build.py`, the manifest format, and every check they enforce | Fetched on every build, from the Foundry release the manifest names | One line changes in the manifest |
 
 **Must not:** the starting shape must not hold anything a plugin will later need a fix to, because there is no path from Foundry back into a repository that already exists.
 Anything that has to reach repositories already created belongs in the build tool.
 
-Once the `/feedback` skill decided below is built, it joins the CI workflow and the bootstrap stub as a third thing copied by hand rather than fetched. The table above does not list it yet, because it is not there today.
+The `/feedback` skill decided below is the third, and it is built. It joins the CI workflow and the bootstrap stub as something copied by hand rather than fetched.
 
 ## Foundry holds no catalog, and the one file that looks like one is leaving
 
@@ -52,7 +52,7 @@ Once the `/feedback` skill decided below is built, it joins the CI workflow and 
 - Sharing between plugins stops being Foundry's business. Two parties who want to share code make their own repository and point at it with a pin.
 - A plugin with dependents that ships a new build forces those dependents to update their pin. Nobody is told. They find out when they next build.
 - **Two files are genuinely copied today, both for the same reason: neither can be fetched by the tool it precedes.** A bootstrap stub reads the `foundry:` line, shallow-clones that tag, and hands off to the build tool inside it, so it cannot fetch itself. The CI workflow copied into every generated repository pins `actions/checkout`, `actions/setup-python` and the Python version, and nothing can be fetched before `actions/checkout` has run, so that runner contract can never move behind Foundry's own fetch however small the rest of the workflow gets. Both are re-copied by hand across repositories rather than fetched, so both have to stay small enough to almost never change.
-- **A third is decided and not yet built.** Foundry is to ship a `/feedback` skill, walking a person through filing an issue against the repository the fault actually belongs to, and every plugin is to inherit it. It joins the other two rather than being fetched, for the same reason: a shared skill reaches a plugin's own tree only by being copied into it, since Foundry is the tool a plugin declares against, not a dependency a plugin's manifest can `take` from. It differs from the other two in one way: the bootstrap stub and the CI workflow reach only a repository created after they exist, but `/feedback` also has to reach the six repositories already converted, so its delivery to those is a hand copy done once, retroactively, the same as any other change to the starting shape that predates a repository.
+- **The third is `/feedback`, and it is built.** It lives at `template/skills/feedback/SKILL.md` and walks a person through filing an issue against the repository the fault actually belongs to. It is copied rather than fetched for the same reason as the other two: a shared skill reaches a plugin's own tree only by being copied into it, since Foundry is the tool a plugin declares against, not a dependency a plugin's manifest can `take` from. It differs from the other two in one way: the bootstrap stub and the CI workflow reach only a repository created after they exist, but `/feedback` also has to reach the repositories already converted, so its delivery to those is a hand copy done once, retroactively, the same as any other change to the starting shape that predates a repository.
 - A plugin may sit on an old Foundry version indefinitely. Foundry cannot run a plugin's tests, so only that plugin can approve its own upgrade.
 
 ## Still open

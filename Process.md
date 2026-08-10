@@ -28,14 +28,29 @@ The repository's `TODO.md` is the live list of defects. As of 2026-08-09 it hold
 
 **A defect is not the only kind of open thing, and the other kind never reaches `TODO.md`.** A question a decision deliberately left unsettled lives in that decision's own `Still open` table, all six carry one, and for several of those questions this wiki is the only place they are written down.
 
-## Two more rulings are decided and not yet built
+## A disposable tag proves the commit that then gets the version
 
-Neither has landed in code or in `TODO.md` yet. Both are marked here for the same reason [Stencil](Stencil) marks itself: a wiki describing an unbuilt thing as built is the failure this whole document exists to prevent.
+`ci.yml` no longer wakes on a push or a pull request. It is callable only, and two workflows call it: `gate.yml` on a tag named `gate-*`, and `release.yml` on a tag named `v*`, which first checks the tag against `VERSION`.
 
-| Decided | Today, instead |
+| Step | What happens |
 |---|---|
-| CI wakes on a pushed tag: push a disposable tag, let it prove the commit, then tag that same commit with the version being released. The reason is a real budget, not a preference, since GitHub Actions minutes are limited and a job on every commit spends them on work nobody is about to ship | `ci.yml` runs on every push to `main` and on every pull request, proving work whether or not it is about to ship |
-| Foundry ships a `/feedback` skill, and every plugin inherits it, walking a person through filing an issue against the repository a fault actually belongs to | No such skill exists. A problem found in a plugin has no standard path back to Foundry today |
+| 1 | Push a disposable tag at the commit being considered |
+| 2 | The gate runs everything CI proves |
+| 3 | It passes, and the version tag goes on **the same commit**. That is the release |
+
+**The version tag has to name the commit the disposable tag named.** If anything lands in between, the release was never the thing that was proved and the gate is decoration. A disposable tag is never reused either, because moving a pushed tag is a force update.
+
+**What this costs, stated rather than buried: nothing validates `main` any more.** A red commit can sit on the default branch until somebody tags. That was accepted deliberately, because Actions minutes are a real budget and a job on every commit spends them on work nobody is about to ship. The counterweight is running the whole set locally before pushing.
+
+## Every plugin inherits a `/feedback` skill
+
+`template/skills/feedback/SKILL.md` walks a person through filing a GitHub issue against the repository in front of them, saying what went wrong and what is going right.
+
+**Who owns the problem is decided by whoever picks the issue up, not by whoever files it.** A fault that is that plugin's own is fixed there. A fault that is Foundry showing through it is fixed there if a workaround exists and filed upstream against Foundry as well.
+
+It ships through the template because Foundry's build has no channel that injects its own content into a plugin's folder, and giving it one would break both [Foundry holds no plugins](D1-Foundry-holds-no-plugins) and [a plugin brings what it has](D6-A-plugin-brings-what-it-has-unchanged). A new repository gets it free. A repository that already exists copies it in once, which makes it the third file copied by hand.
+
+**It replaces rigorous verification that the restored plugin layouts are correct.** Those go back, and a layout that is still wrong surfaces as an issue rather than as a red build.
 
 ## Only the first number says something broke
 
