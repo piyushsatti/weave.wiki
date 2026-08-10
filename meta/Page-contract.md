@@ -8,17 +8,17 @@ This page governs *what a page must contain*. The rest of the rulebook covers th
 
 ## Four shapes, and every file in the wiki sits in exactly one row
 
-The wiki holds 39 markdown files. Every one of them is covered by one row below and no more than one. A file matching no row is a file whose shape nobody chose, and it is the next page to drift.
+The wiki holds 40 markdown files. Every one of them is covered by one row below and no more than one. A file matching no row is a file whose shape nobody chose, and it is the next page to drift.
 
 | Shape | Pages | Count | Governed by |
 |---|---|---|---|
 | **System page** | The six under `systems/` | 6 | The seven required sections below |
 | **Environment page** | Every page under `environments/` except the overview | 11 | The eight required questions below, asked in that order |
-| **Decision page** | Every `D<n>-` page under `decisions/` | 6 | The six-part decision shape below |
+| **Decision page** | Every `D<n>-` page under `decisions/` | 7 | The six-part decision shape below |
 | **Index page** | [Architecture](Architecture), [Environments](Environments), [Decisions](Decisions) | 3 | The index shape below |
 | *Free* | [Home](Home), `_Sidebar`, `_Footer`, [Glossary](Glossary), [Process](Process), and everything under `meta/` and `conventions/` | 13 | The formatting rules only |
 
-Six plus eleven plus six plus three plus thirteen is thirty-nine. **Twenty-six of the thirty-nine carry a shape**, and the other thirteen are free. **When either sum stops matching the file count, a page was added without a shape**, and the fix is to give it one here before writing it.
+Six plus eleven plus seven plus three plus thirteen is forty. **Twenty-seven of the forty carry a shape**, and the other thirteen are free. **When either sum stops matching the file count, a page was added without a shape**, and the fix is to give it one here before writing it.
 
 ### Two pages under `environments/` are not environments, and take the shape anyway
 

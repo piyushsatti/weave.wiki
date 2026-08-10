@@ -1,12 +1,13 @@
 # Foundry is six parts, and this page is the map of them
 
-Foundry turns one plugin repository's source into one finished folder per agent harness that plugin names, and refuses rather than guessing when it cannot.
+Foundry compiles one plugin repository's source into one finished folder per agent harness that plugin names, and refuses rather than guessing when it cannot.
 
 > **Status:** stable
 
 ## Verdict
 
-- Foundry is a build tool. It runs inside a plugin repository's own CI, once per release, and writes a folder per harness. It holds no plugins of its own.
+- Foundry is a compiler for agent plugins. It runs inside a plugin repository's own CI, once per release, and writes a folder per harness. It holds no plugins of its own.
+- **The word was chosen against the alternatives, not reached for.** A front end validates a manifest, one intermediate tree carries the content, and one back end per target writes a folder, which is why `scripts/emitters/` carries the name compiler back ends carry. Lowering to a target that cannot hold everything is ordinary compiler work: TypeScript calls it downleveling and refuses a feature that will not go. Bundler is wrong by definition, since a bundler merges many files into few and this merges nothing. Transpiler is wrong, since nothing here is a language until Stencil. Converter fits Pandoc's shape, one tree and many writers, but converters are expected to lose quietly and this one may not.
 - Six parts do that work: [Manifest](Manifest), [Resolution](Resolution), [Build](Build), [Emitters](Emitters), [Loss policy](Loss-policy), [Stencil](Stencil). Five are built. Stencil is decided and unwritten, and it is what 0.2.0 is for.
 - **The rule the whole design exists to enforce: nothing on a user's machine fetches, and nothing assembles a folder.** What ships is already finished, so nothing on that machine can conflict. Rendering text already inside the installed folder is allowed and creates no conflict between two installed plugins, which is the narrowing [Stencil binds at build time and on the user's machine](D4-Stencil-binds-at-build-time-and-on-the-users-machine) accepted.
 - **The second rule now holds at the tool level.** A plugin is supposed to bring what it has, unchanged, and `exclude` now takes anchored globs with negation, so a nested path is expressible. Five of the six converted repositories still hold the layout they moved to fit the old rule; putting each back is separate, tracked work, not a tool defect. See [a plugin brings what it has](D6-A-plugin-brings-what-it-has-unchanged).

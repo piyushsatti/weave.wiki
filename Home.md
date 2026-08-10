@@ -1,6 +1,8 @@
 # Foundry wiki
 
-**Foundry is a build tool.** It runs inside a plugin repository's own CI, once per release, and turns that repository's source into one finished folder per agent harness the plugin names.
+**Foundry is a compiler for agent plugins.** It runs inside a plugin repository's own CI, once per release, and turns that repository's source into one finished folder per agent harness the plugin names.
+
+The word is chosen and not decorative. There is a front end that parses and validates a manifest, one intermediate tree, and one back end per target, which is why `scripts/emitters/` is named what compiler back ends are named. The harnesses cannot carry the same things, and lowering to a less capable target is ordinary compiler work: TypeScript calls it downleveling and errors when a feature will not go. What Foundry adds is that a loss can also be declared, and then it is printed and recorded rather than silent.
 
 > **Status:** stable
 

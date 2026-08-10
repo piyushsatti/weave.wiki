@@ -1,6 +1,6 @@
 # Every settled question, and whether the code has caught up
 
-Six decisions. Each page is named by its conclusion, so a link reads as a sentence and the number is only an address.
+Seven decisions. Each page is named by its conclusion, so a link reads as a sentence and the number is only an address.
 
 > **Status:** stable
 
@@ -14,6 +14,7 @@ Six decisions. Each page is named by its conclusion, so a link reads as a senten
 | [Stencil binds at build time and on the user's machine](D4-Stencil-binds-at-build-time-and-on-the-users-machine) | The template language, and the narrowing of one invariant | 2026-08-09 | code | **no, and targeted at 0.2.0.** Nothing it describes exists |
 | [Foundry is atomic and is never split](D5-Foundry-is-atomic-and-is-never-split) | Whether any part of Foundry may be taken on its own | 2026-08-09 | rule | **not a code claim.** Nothing enforces it, and one repository created before it is still undeleted |
 | [A plugin brings what it has, unchanged](D6-A-plugin-brings-what-it-has-unchanged) | Who adapts when the tool and the repository disagree | 2026-08-09 | code | **yes.** Five of the six converted repositories still hold the layout they moved to fit the old rule |
+| [Foundry is a compiler](D7-Foundry-is-a-compiler) | What kind of thing Foundry is, in one industry-standard word | 2026-08-10 | rule | **not a code claim, and the code already has the shape.** `scripts/emitters/` is the back end layer, and the framework removes a kind a harness cannot carry before any back end runs |
 
 `Kind` says what an answer under `Built` is allowed to mean. **`code`** means the build tool either does this or does not, and anyone can check by running it. **`rule`** means there is nothing to build: it holds only while people follow it, and the evidence is whether anything has broken it yet.
 
