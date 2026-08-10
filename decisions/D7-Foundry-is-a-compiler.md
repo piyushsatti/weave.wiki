@@ -69,8 +69,9 @@ The concern was that a template language binding twice, once at build and once o
 
 ## Still open
 
-| # | Open question | Who decides |
-|---|---|---|
-| 1 | Whether "harness" belongs in a first sentence read by people who have never met the word, or whether the opening line should spend its budget elsewhere | Pi |
+**Nothing.** Both questions this page opened were settled the same day, and they are recorded rather than deleted so the page still shows what was genuinely unsettled when the decision was taken.
 
-**Closed since this page was written:** [Glossary](Glossary) now defines Foundry itself, as its first row, having previously defined every term around the thing and never the thing. Ruled by Pi on 2026-08-10.
+| Was open | Settled | How |
+|---|---|---|
+| Whether [Glossary](Glossary) defines Foundry itself, having defined every term around the thing and never the thing | 2026-08-10, Pi | It does, as the first row, before `plugin` |
+| Whether **harness** belongs in a first sentence read by people who have never met the word | 2026-08-10, Pi | It stays. The glossary's first row is now the place a reader looks it up, which is the argument that was missing when the question was asked |
