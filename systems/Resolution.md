@@ -71,16 +71,19 @@ A passing run returns the settled answer: the plugin, its version, the chosen Fo
 
 **The guarantee this protects is what a pin means.** A symlinked directory was invisible to the hash while `shutil.copytree` dereferences and copies it whole, so a pin could stay byte-identical while what a copy of that same root actually copies moves underneath it.
 
-## A build's output directory counts towards the fingerprint, and the `.foundry` cache does not
+## A build's output left in a checkout stops the fingerprint, and the `.foundry` cache does not
 
-Two things a build leaves inside a checkout look alike and are treated differently. Foundry writes `.foundry` itself, at a name it chose, so it can skip that name forever. It does not choose where the build's `--out` points: the flag takes any path, `dist` is a convention in a README, and `resolve` is handed a plugin directory and nothing else, so it has no output path to skip even when one is sitting there.
+Two things a build leaves inside a checkout look alike and are treated differently, and neither is hashed. Foundry writes `.foundry` at a name it chose, so it skips that name forever. It does not choose where `--out` points, so it cannot skip an output directory by name. It can recognise one: `foundry.lock.json` and `foundry.release.json` are written by nothing else, so a directory holding either is a release this tool wrote, whatever it is called.
 
-| What a build leaves behind | Counts towards the fingerprint | Because |
+| What a build leaves behind | What `fingerprint` does | Because |
 |---|---|---|
-| `.foundry`, the cache the bootstrap stub writes | No | It appears on a repository's first build and never leaves, so counting it would mean no repository that had ever been built could be pinned against |
-| The folder the build's `--out` points at | Yes | Foundry does not know its name, and treating `dist` as special would be a guess about somebody else's repository |
+| `.foundry`, the cache the bootstrap stub writes | Skips it, silently | It appears on a repository's first build and never leaves, so counting it would mean no repository that had ever been built could be pinned against |
+| A directory holding a lock file or a release record | **Refuses, and names the path** | It is a release, not source. Hashed in, the same checkout pins differently once it has been built. Copied in, a whole previous release lands inside the folder people install |
+| The destination of the build currently running | Skips it, by resolved path | The build knows that path, so nothing is being guessed. This is what keeps `--out dist` working when it is run twice |
 
-**So a pin is read from a checkout that has not been built into.** Foundry's own README and the template's README both say so and give the two ways out: delete that folder, or build outside the tree. The build itself does know the path and skips both the destination and its staging directory when it copies, which [Build](Build) covers, but the fingerprint was taken before any of that ran. Whether the build should refuse an `--out` inside the plugin it is reading, instead of leaving the author to clear it, is open below.
+**So a pin is still read from a checkout that has not been built into, and that is now enforced rather than asked for.** The two ways out are unchanged: delete that folder, or point `--out` outside the tree. `exclude` is not a third, and the refusal says so, because `exclude` governs what ships and never reaches the fingerprint, so it would leave the pin wrong while looking like a fix.
+
+The silent version of this was worse than the refusal it replaced. `fingerprint` answered with a different number and said nothing, and `copy_own_content` skipped only the destination of the build in front of it, so a release left at one path while the next build went to another was ordinary content: reproduced as a `claude-code/` folder holding seven lock files, with `shipped.py` passing it.
 
 ## Why this way, and not the other way
 
@@ -91,7 +94,7 @@ Two things a build leaves inside a checkout look alike and are treated different
 | Two pins disagreeing | Refuse, and name both claimants | Pick the newer one | Nobody is watching a build that succeeded. The choice would be made by a tool and reviewed by nobody |
 | What identifies a dependency | The fingerprint of its source checkout | Its version string | A version is a claim an author makes. A fingerprint is a fact about bytes |
 | Whether `.foundry` counts | Excluded from every fingerprint | Include everything in the checkout | The same source would otherwise fingerprint differently depending on whether it had ever been built, and on which Foundry versions it happened to have cached |
-| Whether a build's output counts | Counted, wherever `--out` points | Exempt a conventional output name such as `dist` | The argument above stops at `.foundry` because Foundry chose that name and knows it. It would have to guess an output name, and a guessed exemption silently drops a directory somebody else's repository keeps for something entirely different |
+| Whether a build's output counts | Refused wherever it is found, and recognised by the files only Foundry writes | Exempt a conventional output name such as `dist` | Exempting by name is still rejected, for the reason it always was: it would guess, and a guessed exemption silently drops a directory somebody else's repository keeps for something entirely different. Recognising a release by `foundry.lock.json` is not a guess, and refusing is not exempting. The directory stays inside the fingerprint's reach; the build stops instead of hashing it |
 | How the path is hashed | `as_posix()`, always `/` | The platform's own separator | macOS and Linux already produce identical bytes either way, so nothing published moves. A platform-native separator would only diverge on Windows, where Foundry makes no build promise to begin with |
 | What the lock file is for | History, read by people | An input that reproduces a build | A lock file that is read becomes a second source of truth, and it drifts from the manifest |
 
@@ -122,8 +125,9 @@ Everything on this page is `scripts/resolve.py`.
 | An unrecognised top-level key is refused before any field is read | `check_unknown_keys`, called first inside `read_manifest` |
 | A missing `version` is refused | `read_manifest` |
 | `.foundry` is outside every fingerprint, and why | `SKIP_DIRS`, and the commentary above it |
-| Nothing exempts a folder the build wrote | `SKIP_DIRS`, `SKIP_SUFFIXES` and `SKIP_NAMES`, which name no output directory between them |
-| Resolution never sees a build's output path | `resolve`, which takes the plugin directory alone |
+| A release left in a checkout stops `fingerprint` before anything is hashed | `find_release`, called from `fingerprint`, and `built_by_this_tool` which decides what a release is |
+| Nothing exempts a folder the build wrote by its name | `SKIP_DIRS`, `SKIP_SUFFIXES` and `SKIP_NAMES`, which name no output directory between them |
+| Resolution is told this build's own destination and nothing else | `resolve`, whose `exempt` argument reaches the plugin being built and never a dependency |
 | A cycle is reported as the actual loop | `collect`, the `DEPENDENCY LOOP` refusal |
 
 ## Still open
@@ -132,4 +136,4 @@ Everything on this page is `scripts/resolve.py`.
 |---|---|---|
 | 1 | Whether a dependency should ever be fetched rather than required to be on disk already | Pi |
 | 2 | Whether twelve hex characters stays the fingerprint length once more than a handful of plugins exist | Pi |
-| 3 | Whether the build should refuse an `--out` inside the plugin it is reading, rather than counting that folder and leaving the author to clear it before pinning | Pi |
+| 3 | Whether the build should refuse an `--out` pointing inside the plugin at all. Leaving the folder there is no longer silent, so this is now a question about whether the documented `--out dist` should exist rather than about correctness | Pi |

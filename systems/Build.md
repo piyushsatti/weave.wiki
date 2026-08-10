@@ -84,6 +84,19 @@ flowchart TB
 
 The second fails on the **first** build, not the second. Both are matched by resolved path because `dist` is a convention in a README and the flag takes anything.
 
+## Any other release found in the source stops the build, checked twice
+
+Matching this build's own two directories is right and is not enough. It says nothing about a release an earlier run left at a different path, and that one was ordinary content: copied into every folder and hashed into the fingerprint. Reproduced by building a plugin to `dist`, then building it somewhere else, which put six harness folders and seven lock files inside the Claude Code folder and moved five of the six `contents` values. Both tests here and the CI step beside them built to one path twice, so none of them could see it.
+
+`find_release` in `scripts/resolve.py` refuses instead, from `fingerprint` before a byte is hashed and again from `copy_own_content` at the moment the copy happens, pruned by the same `SKIP_DIRS` so a cached release under `.foundry` is not a build error. [Resolution](Resolution) covers what this means for a pin.
+
+| Decided | Detail |
+|---|---|
+| What counts as a release | A directory holding `foundry.lock.json` or `foundry.release.json`, which nothing but Foundry writes. Never a name: `--out` takes any path |
+| Which one is named | The topmost. A release of six folders keeps its record at the top and a lock file in each folder, so naming a child would send an author to delete one sixth of it |
+| What is exempt | This build's destination, by resolved path. The walk steps over it and keeps going, so an exempt `dist` cannot shadow a stale directory sorting after it |
+| Must not | Offer `exclude` as a way out. It governs what ships and never reaches the fingerprint, so it would fix the folder and leave the pin wrong |
+
 ## The template proves too little on its own, so a second gate builds real plugins
 
 `template/` was the only build Foundry's own CI proved, and every content directory but `skills/` still carries nothing but a `.gitkeep` the build deletes before anything ships. `skills/` has held one real skill, `feedback`, since the `/feedback` work landed, which is now what `check_skills_are_one_level_deep` and the `provides` check actually run against. Its `exclude` is still five flat top-level names: nothing nested, nothing globbed, nothing dependent on another plugin, nothing negated, and `take` still has no dependency to draw from. A change to `exclude`, to a dependency `take`, or to skill nesting can still break every plugin actually built with Foundry while the template job prints green.
@@ -157,4 +170,4 @@ It runs from two places. `fingerprint`, covered on [Resolution](Resolution), cal
 | # | Open question | Who decides |
 |---|---|---|
 | 1 | Whether the build should refuse a plugin whose source layout it had to reshape, rather than reshaping it | Pi |
-| 2 | Whether `dist/` belongs in the repository at all. Committing it moves the plugin's own fingerprint, so anything pinning it sees a different number | Pi |
+| 2 | Closed. A committed `dist/` no longer moves the plugin's fingerprint quietly: it stops the build and names itself, so the question of whether it belongs in the repository answers itself the first time anyone builds | Decided |

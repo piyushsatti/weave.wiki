@@ -57,11 +57,11 @@ The `/feedback` skill decided below is the third, and it is built. It joins the 
 
 ## Still open
 
-These were open when the decision was accepted and are open now. The first is the sharpest, and it is a defect rather than a question: a pin and the check measure the same tree, and that tree moves the first time anybody builds inside the dependency's checkout, so a pin that was correct is refused.
+These were open when the decision was accepted. The first was the sharpest and was a defect rather than a question: a pin and the check measure the same tree, and that tree moved the first time anybody built inside the dependency's checkout, so a pin that was correct was refused. It is closed, and the row below says how. The rest are open.
 
 | # | Open question | Who decides |
 |---|---|---|
-| 1 | A pin names the fingerprint of the dependency's source checkout, and `check_pins` in `resolve` compares it against a fingerprint of that same checkout, so the two never measure different trees. The checkout moves instead: `--out dist` is the command the template hands everybody, and the output directory it writes sits inside the source and so inside the fingerprint, so a dependency that has been built once refuses a pin read from that same source freshly cloned. `.foundry`, the cache the bootstrap stub writes, is exempt in `SKIP_DIRS` for exactly this reason, and an output directory cannot be, because `--out` takes any name and treating `dist` as special would be a guess about somebody else's repository. What is open is whether anything is done beyond telling people to build outside the tree, or delete the output, before reading a pin | Pi |
+| 1 | Closed. A dependency that had been built once refused a pin read from that same source freshly cloned, because the output directory sat inside the fingerprint. Exempting it by name was rejected and still is, since `--out` takes any name and `dist` would be a guess about somebody else's repository. It is recognised by content instead: a directory holding `foundry.lock.json` or `foundry.release.json` is a release this tool wrote, and finding one in a source tree stops the build and names it. So the advice to build outside the tree is now enforced rather than given | Decided |
 | 2 | `docs/migrations/` does not exist, although the build's own refusal on a first-number change already names a file inside it | Pi |
 | 3 | Where the extracted plugins, the shared review skills, the manifold package and the web application land | Pi, in a later session |
 | 4 | Whether a single plugin repository still publishes its built folder to a `release` branch, served by a marketplace `git-subdir` source, now that the one-repository-for-everything version of that shape is superseded | Pi |
