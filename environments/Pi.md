@@ -36,7 +36,7 @@ Skills, prompt templates, and the `allowed-tools` field inside a skill.
 | Kind | Why |
 |---|---|
 | agents | Pi has no agent surface. Its packages carry skills, prompt templates, themes and extensions, and an extension is a TypeScript module rather than anything Foundry can generate from a markdown agent |
-| hooks | Pi has no declarative hook surface |
+| hooks | no Pi hook event vocabulary has been read from source. That is a gap in Foundry's own research, not a claim that Pi has no such surface |
 | mcp | Pi has no MCP surface |
 
 **What Foundry does about it:** a plugin naming `pi` in `targets` and holding agents, hooks or MCP servers is refused, unless the manifest pre-authorised the loss under `degrade.pi.drop`, in which case the drop is printed on every build and written into this folder's lock file. See [loss policy](Loss-policy).

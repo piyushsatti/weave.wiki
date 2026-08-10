@@ -30,11 +30,12 @@ Six steps, and nothing per harness is produced before the fifth, which is the [L
 |---|---|---|
 | The staging directory | Holds the neutral tree and the work folder, beside the destination | Survive a refusal. It is removed whether the build succeeded or not |
 | The neutral tree | Everything the plugin ships, plus exactly what it took from dependencies | Contain anything from `NEVER_SHIP`, or any placeholder file |
+| The `exclude` filter | Checked at every level of the walk, not only at the top, so a glob can match a path at any depth it names | Skip a directory outright because one entry matches it. A later, more specific entry might still reinclude something inside, so every file is decided on its own and what is left picked clean is swept afterward |
 | The collision check | Credits every content item to whoever wrote it | Let a second writer win. Two sources for one path is a refusal naming both |
 | The `provides` check | Confirms every claim exists in the neutral tree | Pass a claim that is merely plausible. It checks the tree that was assembled, not the manifest, and it runs before any harness prunes or translates anything |
 | The depth check | Refuses a skill more than one level under `skills/` | Warn. Some harnesses look one level down and some recurse, so the failure is invisible on half the list |
 | The hook rule check | Reads `hooks/hooks.yaml` once, against the six moments and against `targets` | Wait for an emitter to look at the file. A plugin whose only target prunes hooks would never have its rules read, and a broken guard would sit there until somebody added a harness |
-| The lock file | Records what actually went in, per harness | Be read to reproduce a build. It is history, not instructions |
+| The lock file | Records what actually went in, filtered to what this one folder still holds after pruning | Be read to reproduce a build. It is history, not instructions |
 
 ## How it moves
 
@@ -61,6 +62,17 @@ flowchart TB
 
 **An empty content directory is removed once its placeholder is swept**, because an empty `agents/` claims a surface the plugin does not have.
 
+## A folder's lock file describes that folder, not the neutral tree it started from
+
+`taken` is built once, against the single neutral tree every harness starts from, before pruning runs for any of them. Handing that same list to every target's lock file would describe the neutral tree rather than the folder the lock file ships inside: a `pi` folder built with `degrade.pi.drop: [agents]` holds no `agents/` directory at all, and an unfiltered `took` would still say it took an agent from wherever that came from.
+
+| Step | Does |
+|---|---|
+| `survived_take` | Filters `taken` down to what `emitters.run` actually left standing in this one target's tree, checked path by path |
+| `.foundry-left-behind.json` | A private handoff, written by an emitter into its own copy of the tree and read back once, for a file-level loss the kind-level `Loss` object has no branch for. `instructions.py` is the only emitter that writes one today: it prunes what its own generated index does not name, one path at a time, decided only once the tree has been read |
+
+**The lock file's `left_behind` list is the same idea one grain finer than `dropped`.** `dropped` is a whole kind a harness cannot carry; `left_behind` is a file the author wrote that this folder's own generated index simply does not name. The handoff file is read and deleted the moment `write_lock` gets to it, so it never ships and never sits inside the `contents` fingerprint measured right after.
+
 ## Two directories are skipped by resolved path, not by name
 
 `--out dist` is the command the template gives everybody, and it puts both the destination and the staging directory inside the plugin being read.
@@ -71,6 +83,21 @@ flowchart TB
 | The staging directory | It is created beside the destination, so `--out dist` puts it in the plugin root, and copying that root copies the staging directory into itself until the path is too long for the filesystem |
 
 The second fails on the **first** build, not the second. Both are matched by resolved path because `dist` is a convention in a README and the flag takes anything.
+
+## The template proves too little on its own, so a second gate builds real plugins
+
+`template/` was the only build Foundry's own CI proved, and every content directory it holds carries nothing but a `.gitkeep` the build deletes before anything ships. Its `exclude` is five flat top-level names: nothing nested, nothing globbed, nothing dependent on another plugin, nothing negated. A change to `exclude`, to a dependency `take`, or to skill nesting can break every plugin actually built with Foundry while the template job still prints green.
+
+`.github/checks/repos.py` closes that hole directly: it builds the plugin repositories that actually exist and compares what came out against a recorded baseline. The baseline is per harness folder: every relative file path against a digest of that file's bytes, plus that folder's own `contents` fingerprint read out of its lock file. `--record` writes it; every other run compares against it.
+
+**The fixtures half runs in CI as the `repos` job. The rest runs only where the repositories are.** A runner has no `repos.local`, because that file is gitignored, so a clone builds the four fixtures and nothing else. That is not a weaker check on the thing this page is about: the fixtures are where the glob, the negation and the precedence cases live, and the template has none of them.
+
+| Source | What it proves |
+|---|---|
+| `tests/fixtures/` | Committed, so a clone runs a real check: nested paths sharing a name with a top-level exclude, a directory `exclude` cannot see without the deeper form, entries a negation reaches into |
+| Whatever `repos.local` names | Real manifests, real dependency pins, real content nobody wrote for a test |
+
+**Foundry still names no plugin.** `repos.local` and the baselines recorded from it are both gitignored, on purpose: a baseline lists every file a plugin ships, so committing one would publish a plugin Foundry is not supposed to know exists. A clone with no local file still runs a real check, against the committed fixtures alone.
 
 ## Why this way, and not the other way
 
@@ -103,11 +130,17 @@ The second fails on the **first** build, not the second. Both are matched by res
 | Two sources for one path is a refusal | `scripts/build.py`, `copy_dependency_content` |
 | `provides` is checked against the neutral tree, before any harness prunes or translates | `scripts/build.py`, `check_provides`, called from `build` ahead of `emitters.plan` |
 | Placeholders are swept and an emptied directory removed | `scripts/build.py`, `drop_placeholders` |
+| `exclude` is a glob checked at every level of the walk, anchored to the top level unless it carries a slash | `scripts/build.py`, `Excludes`, `_compile_pattern` and `skipping` |
+| An `exclude` entry matching nothing is printed, not refused | `scripts/build.py`, `unused_exclude` |
 | `contents` is measured before the lock file is written | `scripts/build.py`, `write_lock` |
+| A lock file's `took` is filtered to what this folder still holds after pruning | `scripts/build.py`, `survived_take` |
+| A file-level loss an emitter leaves behind is read back into the lock file and then deleted | `scripts/build.py`, `take_left_behind`, and `LEFT_BEHIND_NAME` |
 | One harness means the folder is the plugin; more means one folder each | `scripts/build.py`, `build`, and `write_release` for the record beside them |
 | Which two directories are skipped by resolved path, and why | `scripts/build.py`, `copy_own_content` |
 | The skill depth check runs once, on the neutral tree | `scripts/emitters/__init__.py`, `check_skills_are_one_level_deep` |
 | The hook rule check runs on the neutral tree and reads `targets` | `scripts/emitters/contract.py`, `check_rules` and `check_rule`, called from `scripts/build.py`, `build`, after `check_provides` |
+| Real plugin repositories are built and compared against a recorded baseline | `.github/checks/repos.py`, `describe` and `compare` |
+| The list of repositories to build, and the baselines recorded from it, are gitignored | `.github/checks/repos.py`, `LOCAL_LIST` and `LOCAL_BASELINES`, argued in the module docstring |
 
 ## Still open
 

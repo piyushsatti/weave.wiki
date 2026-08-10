@@ -9,6 +9,7 @@ A kind a harness cannot carry stops the build, or the author already wrote that 
 - **Two outcomes only.** Refuse, naming the kind, the harness, the manifest line and both ways forward. Or record a loss the author pre-authorised, print it, and write it into that folder's lock file.
 - **The second way forward is deliberately more work than the first.** Dropping a harness from `targets` is one line. Writing the loss down is a block. A diminished package should feel like a decision, because it is one.
 - Losses come at two granularities. A **kind** is a whole surface, waived in the manifest. A **hook rule** is one guard, waived on the rule itself with `only`.
+- **A waiver itself is checked before it is used.** Naming a kind the harness already carries can never produce a drop, so it is refused outright rather than silently accepted. Naming a kind the harness cannot carry but the plugin does not hold yet is not a fault: it is printed as unused and takes effect the day the plugin gains that kind.
 - **Every harness is assessed before any folder is written.** Half a release is worse than none, because the folders that did appear look complete.
 - **A loss that changes behaviour cannot be waived at all.** A guard that fails open is not a smaller package, it is a different one, and the emitter refuses it while looking at the content.
 
@@ -30,10 +31,10 @@ One function, in the framework, run once per harness before anything is emitted.
 | Part | Does | Must not |
 |---|---|---|
 | The assessment | Compares what the tree declares against what the harness carries | Consult a preference. `Cannot` states a fact about the harness |
-| `degrade.<harness>.drop` | Pre-authorises the loss of a whole kind on one harness | Name a harness outside `targets`. A waiver nobody reads is a misspelling that looks like a decision |
+| `degrade.<harness>.drop` | Pre-authorises the loss of a whole kind on one harness | Name a harness outside `targets`, or a kind that harness already carries. Either is refused outright: a waiver nobody reads is a misspelling that looks like a decision, and a waiver on a kind the harness carries can never produce a drop no matter what the plugin later holds, so it is a false statement about the build |
 | `only: [harness]` on a rule | Pre-authorises the absence of one rule from the harnesses not named | Be used to get a moment past a harness by removing hooks everywhere else |
 | The refusal text | Names the kind, the harness, the manifest path, and both ways forward | Name only the problem. A refusal with no next step is a bug |
-| The record | Prints every drop on every build and writes it into that folder's own lock file. A release holding more than one harness folder gets the release record beside them as well | Fall silent because the loss was agreed to months ago. It is still a loss shipping today |
+| The record | Prints every drop on every build and writes it into that folder's own lock file, filtered to what that harness's own tree still holds after pruning. A release holding more than one harness folder gets the release record beside them as well | Fall silent because the loss was agreed to months ago. It is still a loss shipping today |
 
 **The lock file is the record that always exists, and the release record is a multi-harness artefact.** With one harness named the build writes the plugin folder itself, which is what every existing marketplace listing points at, and a drop there is printed and written into that folder's lock file with no release record anywhere. The release record exists so two folders can be compared, saying that the Pi folder at one version has no MCP server while the Claude Code folder at the same version does, and with one folder there is nothing for it to compare. A `claude-code`-only build cannot reach a drop of either grain: Claude Code's `cannot` is empty, and a rule's `only` may not name a harness outside `targets`.
 
@@ -68,6 +69,20 @@ flowchart TB
 **Six moments exist. Four are universal.** `session-start`, `before-tool`, `after-tool` and `session-end` are what every harness with a hook surface has in common. `turn-end` and `before-compact` are not, and `only` exists for exactly them.
 
 The neutral hook key is `at`, not `on`, because YAML 1.1 turns a bare `on:` into the boolean `True`, and a rule holding a key called `True` sends the author looking for a typo.
+
+## A waiver is checked before it does anything, and has three possible fates
+
+`degrade.<harness>.drop` is validated against what the harness carries and what the tree currently declares, not accepted on faith.
+
+| The waiver names a kind that... | Fate |
+|---|---|
+| ...this harness carries anyway | **Refused.** It can never produce a drop no matter what the plugin later holds, so it is a false statement about the build rather than an early one |
+| ...this harness cannot carry, and the tree does not declare yet | **Printed as unused.** Not a fault: the template's own `degrade` blocks are exactly this, written before a fresh repository has anything to drop. It takes effect the day the plugin gains that kind |
+| ...this harness cannot carry, and the tree declares now | **Recorded as an ordinary drop**, printed and written into the lock file |
+
+## A file-level loss is a third, finer grain the framework's plan cannot see
+
+Kind-level loss is decided before any folder is written, from the manifest and the declared kinds alone. A loss the framework has no branch for exists too: `instructions.py` keeps only what its own generated index names and prunes everything else, one path at a time, decided only once its tree has actually been read. That is not knowable in advance the way a whole kind is, so it has no `degrade` waiver and no refusal: the emitter leaves what it removed in a private file inside its own tree, and `write_lock` in `scripts/build.py` reads it back into that folder's lock file, under `left_behind`, and deletes it before the folder is fingerprinted. [Instruction files](Instruction-files) covers what actually gets removed and why.
 
 ## The three refusals that are not about one kind
 
@@ -108,6 +123,10 @@ The neutral hook key is `at`, not `on`, because YAML 1.1 turns a bare `on:` into
 |---|---|
 | Exactly two outcomes, and no third | `scripts/emitters/__init__.py`, module docstring |
 | A kind is refused or recorded, and never decided | `scripts/emitters/__init__.py`, `assess` |
+| A waiver naming a kind the harness already carries is refused | `scripts/emitters/__init__.py`, `impossible_waiver` |
+| A waiver naming a kind not yet held is printed as unused | `scripts/emitters/__init__.py`, `unused_waiver` |
+| A folder's lock file is filtered to what that harness's tree still holds | `scripts/build.py`, `survived_take` |
+| A file-level loss is handed to `write_lock` and recorded under `left_behind` | `scripts/build.py`, `take_left_behind`, and `scripts/emitters/instructions.py`, `record_left_behind` |
 | The refusal names both ways forward, the second deliberately harder | `scripts/emitters/__init__.py`, `refusal` |
 | Every harness is assessed before any folder is emitted | `scripts/emitters/__init__.py`, `plan` |
 | A rule kept by no harness is refused | `scripts/emitters/__init__.py`, `check_rules_reach_a_harness` |

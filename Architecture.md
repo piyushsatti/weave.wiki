@@ -9,7 +9,7 @@ Foundry turns one plugin repository's source into one finished folder per agent 
 - Foundry is a build tool. It runs inside a plugin repository's own CI, once per release, and writes a folder per harness. It holds no plugins of its own.
 - Six parts do that work: [Manifest](Manifest), [Resolution](Resolution), [Build](Build), [Emitters](Emitters), [Loss policy](Loss-policy), [Stencil](Stencil). Five are built. Stencil is decided and unwritten, and it is what 0.2.0 is for.
 - **The rule the whole design exists to enforce: nothing on a user's machine fetches, and nothing assembles a folder.** What ships is already finished, so nothing on that machine can conflict. Rendering text already inside the installed folder is allowed and creates no conflict between two installed plugins, which is the narrowing [Stencil binds at build time and on the user's machine](D4-Stencil-binds-at-build-time-and-on-the-users-machine) accepted.
-- **The second rule is currently broken.** A plugin is supposed to bring what it has, unchanged, but `exclude` names only a top-level entry, so five plugin repositories moved their own files to fit the tool.
+- **The second rule now holds at the tool level.** A plugin is supposed to bring what it has, unchanged, and `exclude` now takes anchored globs with negation, so a nested path is expressible. Five of the six converted repositories still hold the layout they moved to fit the old rule; putting each back is separate, tracked work, not a tool defect. See [a plugin brings what it has](D6-A-plugin-brings-what-it-has-unchanged).
 - Hooks reach exactly one harness. Claude Code is the only target that carries them, so a plugin whose value is its guards has one place to ship today.
 
 ## The patterns this instantiates
@@ -65,7 +65,7 @@ Neither of those breaks the seam, and the hook rule check is the interesting one
 | `.github/checks/harnesses.py`, `HARNESS` | One row saying which manifest the folder holds and what it must never hold | `shipped.py` refuses and names the file to edit. `conformance.py` indexes `HARNESS[target]` with no guard, so it raises `KeyError` instead |
 | `tests/scripts/test_emitters.py` | Its name in `ALL_TARGETS`, in `WAIVED`, in the expected-files map and in the nested-skill matrix | Nothing. The suite stays green and the harness ships with no coverage |
 
-**The checks row is deliberate and is not a leak in the seam.** Its own docstring says the table states what the emitters state on purpose, because a check that asked the emitters what they wrote would agree with every change including a wrong one, and that nothing under `.github/checks/` may import from `scripts/`. **The test enumerations are the real gap**, because they are the one row above whose omission nothing reports.
+**The checks row is deliberate and is not a leak in the seam.** Its own docstring says the table states what the emitters state on purpose, because a check that asked the emitters what they wrote would agree with every change including a wrong one. **A restating check may not import from `scripts/`**, and none of them does: `harnesses.py`, `shipped.py`, `defaults.py`, `conformance.py` and `discovery.py` between them import only the standard library, `pyyaml` and each other. `repos.py` is the one file under that directory that does import `build`, `resolve` and `emitters`, and it is not a restatement: it drives the real build and gets its independence from a recorded baseline instead. **The test enumerations are the real gap**, because they are the one row above whose omission nothing reports.
 
 ## How a folder reaches somebody
 
@@ -79,6 +79,14 @@ flowchart LR
   cat --> inst[User installs: clone and read]
   inst --> harness[Harness reads the folder]
 ```
+
+## What proves a build, beyond the template
+
+`template/` is the only build Foundry's own CI proves directly, and every content directory it holds carries nothing but a placeholder the build deletes before anything ships. A change to `exclude`, to a dependency `take`, or to skill nesting can break every plugin actually built with Foundry while the template job still prints green. `.github/checks/repos.py` closes that hole: it builds real plugin repositories and compares every shipped file's bytes and every folder's `contents` fingerprint against a recorded baseline.
+
+**It runs in two halves, and only one of them is automated.** The committed fixtures under `tests/fixtures/` run as the `repos` job in CI, and they carry the nested paths, globs, negation and precedence the template has none of. Whatever a gitignored local file names runs only where somebody has those repositories checked out. **The list of repositories and the baselines recorded from them are both gitignored**, for the same reason [Foundry holds no plugins](D1-Foundry-holds-no-plugins) gives: publishing either would be Foundry naming its own consumers. The automated half widens the day those repositories have remotes a job can clone.
+
+**Foundry's own CI runs on every push to `main` and on every pull request today.** A decision to instead wake the gate on a pushed tag, proving one commit before tagging it as the release, is made and not yet built: see [Process](Process).
 
 ## The seams that matter
 
@@ -137,7 +145,7 @@ Read down a column to see one harness. Read across a row to see where a kind can
 | Resolution happens where a plugin is published, never on a user's machine | `scripts/resolve.py`, stated in the module docstring as the reason the module exists |
 | A pin naming a moving target is refused | `scripts/resolve.py`, `MOVING_TARGETS`, refused in `read_manifest` |
 | A fingerprint covers sorted paths plus bytes | `scripts/resolve.py`, `fingerprint` |
-| `exclude` sees only the top level | `scripts/build.py`, `copy_own_content`, which walks the plugin root one level deep |
+| `exclude` is a glob checked at every level of the walk, anchored to the top level unless it carries a slash | `scripts/build.py`, `Excludes` and `_compile_pattern` |
 | Nothing appears at the destination unless the build finished | `scripts/build.py`, `build`, which stages beside the destination and renames into place |
 | The build reads the manifest itself, beside the resolution answer | `scripts/build.py`, `build`, which calls `resolve` and then `read_manifest` |
 | `plan` is the first step that names a harness | `scripts/emitters/__init__.py`, `plan`, which asks `capability` about every target |
@@ -151,6 +159,6 @@ Read down a column to see one harness. Read across a row to see where a kind can
 | # | Open question | Who decides |
 |---|---|---|
 | 1 | Where a plugin publishes its built folder, permanently. A branch, a tag, or a release. Whatever is chosen is what every catalog entry points at forever | Pi |
-| 2 | Whether Foundry ships one catalog naming Pi's plugins, or ships the ability for anyone to declare a catalog and holds none itself | Pi |
+| 2 | The order of work to move `.claude-plugin/marketplace.json` off Foundry, blocked on the five repositories it names each having their own. Whether Foundry holds a catalog at all is no longer open: it does not. See [Foundry holds no plugins](D1-Foundry-holds-no-plugins) | Pi |
 | 3 | Whether `instructions` stays a target. It keeps the three instruction files, each named skill's directory whole and every markdown file under `commands/`, and deletes everything else, including a helper sitting beside a command | Pi |
-| 4 | Whether the build tool survives as it is, or is rewritten against these rules. It passes its tests and built six real plugins, and it also breaks the rule about bringing what you have | Pi |
+| 4 | Whether the build tool survives as it is, or is rewritten against these rules. It passes its tests and built six real plugins | Pi |

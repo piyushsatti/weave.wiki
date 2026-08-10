@@ -36,7 +36,7 @@ Skills and agents.
 | Kind | Why |
 |---|---|
 | commands | Foundry does not emit OpenCode's own command format |
-| hooks | OpenCode has no declarative hook surface |
+| hooks | no OpenCode hook event vocabulary has been read from source. That is a gap in Foundry's own research, not a claim that OpenCode has no such surface |
 | mcp | OpenCode reads MCP servers from an `mcp` block inside the user's own `opencode.json`, whose shape is not the one the neutral file uses. No shipped folder can write it |
 | allowed-tools | OpenCode does not read it |
 

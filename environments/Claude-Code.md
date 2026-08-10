@@ -9,6 +9,7 @@ The only harness that carries every kind Foundry models, and the only one that i
 - **Claude Code carries all six kinds**, so nothing is ever pruned from this folder and no plugin ever needs a `degrade.claude-code` block.
 - **It is not an Agent Plugins client.** It reads its own manifest at its own path, and its reference documentation contains zero occurrences of the phrase. The borrowing runs the other way: VS Code and Copilot can read Claude-style catalogs.
 - **Carrying a kind is not the same as copying it through.** Two of the six arrive in a neutral shape Claude Code does not read, and both were shipped untranslated until that was fixed.
+- **It refuses to overwrite a file the author already wrote.** `.claude-plugin/plugin.json` is checked on every build, and `hooks/hooks.json` is checked whenever a rule would actually survive translation, so a plugin repository already keeping either file gets a refusal naming the collision rather than a silent swap.
 - Nothing builds at install. A clone and a read, so whatever the catalog entry points at is already the finished folder.
 - A catalog entry may point at any repository, which is what lets Foundry hold a catalog while every plugin lives in its own repository.
 

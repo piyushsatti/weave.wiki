@@ -2,7 +2,7 @@
 
 Who changes when the build tool and a plugin repository disagree about layout is settled here.
 
-> **Status:** accepted 2026-08-09, decided by Pi · **Built: no. The build tool currently breaks this**
+> **Status:** accepted 2026-08-09, decided by Pi · **Built: yes.** `exclude` now takes anchored globs with negation. Five of the six converted repositories still hold the layout they moved to fit the old rule; reverting each is separate, tracked work
 
 ## The decision
 
@@ -10,9 +10,9 @@ Who changes when the build tool and a plugin repository disagree about layout is
 
 ## Why
 
-Six plugin repositories were converted onto Foundry, and five of the six had to rearrange their own layouts to fit the tool. Moving those files was not a plugin problem and it was not a conversion detail. It is the tool failing at its one job.
+Six plugin repositories were converted onto Foundry, and five of the six had to rearrange their own layouts to fit the tool. Moving those files was not a plugin problem and it was not a conversion detail. It was the tool failing at its one job.
 
-`exclude` keeps development-only material out of the shipped folder, and it matches top-level entries only. It cannot reach inside a directory. So a repository that keeps its tests under a nested path, or its evaluation harness beside the code it evaluates, has no way to say so, and the only remaining move is to relocate its own files.
+`exclude` kept development-only material out of the shipped folder, and matched top-level entries only. It could not reach inside a directory. So a repository that kept its tests under a nested path, or its evaluation harness beside the code it evaluates, had no way to say so, and the only remaining move was to relocate its own files.
 
 | Repository | What it moved | Why |
 |---|---|---|
@@ -31,22 +31,21 @@ The promise Foundry makes is that following its structure gets a build to every 
 | No longer possible | Because |
 |---|---|
 | A conversion that asks a repository to move a file | The tool changes instead |
-| Excluding a whole top-level directory as the only way to exclude something inside it | That is the defect, not the design |
+| A conversion that can only exclude a whole top-level directory to keep out something inside it | `exclude` now reaches any depth a pattern names, so nothing forces that trade any more |
 | Treating a rearranged layout as a successful adoption | It is the tool refusing to do its job, recorded as progress |
 | A rule that exists because it was easy to implement | The rule follows the repositories that exist, not the code that happens to be written |
 
 ## Consequences
 
-- **`exclude` has to learn to name a nested path**, or be replaced by something that expresses intent rather than paths. Until then this decision is a statement of what should be true, not a description of what is.
-- The five repositories that moved files get their layouts put back, once the tool can express what they need.
-- `scripts/` being excluded wholesale is the same fault at a different scale. It is excluded because it holds the bootstrap stub, which means a plugin whose users run a real `scripts/` command has to move it.
+- **`exclude` learned to name a nested path.** It takes globs, matched against the relative path, with `.gitignore`-style negation and one deliberate divergence: a pattern with no slash still reaches the top level only, so nothing already shipped moves until an author writes the deeper form on purpose. [Manifest](Manifest) has the full grammar.
+- The five repositories that moved files can now put their layouts back. None has yet: each reversal moves that repository's own fingerprint and takes a version bump it owns, tracked in the repository's own `TODO.md` rather than here.
+- `scripts/` being excluded wholesale is now expressible more narrowly, as `scripts/*` with `!scripts/progress` naming the one file to keep, because gitignore semantics cannot re-include a path whose parent directory is itself excluded. Whether the bootstrap stub should live somewhere that never needed the wholesale exclusion in the first place is a separate, still-open question.
 - **This is the decision to check a proposal against.** When the tool and the repository disagree, the answer is written down here and it is always the same one.
 
 ## Still open
 
-This decision names what has to become true and settles nothing about the shape that makes it true.
+This decision named what had to become true. The tool now expresses it; whether every repository has caught up is a separate, tracked question.
 
 | # | Open question | Who decides |
 |---|---|---|
-| 1 | Whether `exclude` learns to name a nested path, or is replaced by something that states intent rather than paths. Until one of the two happens, this page describes what should be true rather than what is | Pi |
-| 2 | Where the bootstrap stub lives, once `scripts/` stops being excluded wholesale. A plugin whose users run a real `scripts/` command cannot keep it there today, and that is the same fault at a different scale | Pi |
+| 1 | Where the bootstrap stub should live, now that `scripts/*` with a negated exception can keep it there without excluding the rest of `scripts/` wholesale. The narrower exclusion is expressible; whether it is still the right place is not settled | Pi |

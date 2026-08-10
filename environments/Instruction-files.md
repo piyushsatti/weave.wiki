@@ -10,6 +10,7 @@ The one thing Foundry emits that nobody installs. From the moment it lands, no l
 - **No surveyed harness lets a package carry a repository instructions file.** Claude Code's plugin reference states plainly that a `CLAUDE.md` at a plugin root is not loaded as project context, and that plugins contribute through skills, agents and hooks instead.
 - Three filenames are written, because three harnesses read three different names.
 - **The folder holds only what its instruction file names**, kept at directory grain for a skill and at file grain for a command. A skill's helpers survive because its whole directory does; a non-markdown helper under `commands/` does not.
+- **What gets removed is recorded inside the folder itself, not only printed to the build log.** This is the one folder that lands in somebody else's repository, where nobody watching the build ever sees that log, so every path taken out also lands in this folder's own `foundry.lock.json`, under `left_behind`.
 - A repository already holding a file of one of these names has a merge to do, and the file itself says why there are three.
 
 ## What Foundry emits for it

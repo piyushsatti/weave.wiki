@@ -9,7 +9,8 @@ It answers which Foundry applies, which dependencies are in play, and the exact 
 - Resolution runs inside a plugin repository, never inside Foundry, and never on the machine a plugin is installed on. **Once the folder is built, no version, pin or dependency question is left.** Stencil renders text already inside that folder, which is a different question and is covered on [Stencil](Stencil).
 - Three questions get settled: which Foundry version applies, whether the generation is compatible, and whether anybody disagrees about a dependency.
 - **Every disagreement is a refusal.** Two dependencies wanting different builds of a third is a real disagreement with no correct answer, so it stops and names both sides. It never picks the newer one, because nobody is watching to catch it.
-- A fingerprint is the hash of sorted paths plus their bytes, truncated to twelve hex characters. A rename counts as a change; file order never does.
+- A fingerprint is the hash of sorted paths plus their bytes, truncated to twelve hex characters. A rename counts as a change; file order never does. **The path is hashed POSIX-style**, so the separator is always `/` regardless of platform, and Foundry promises nothing about building on Windows beyond that: a checkout with different line endings still hashes different bytes, because the bytes really did change.
+- **Reading the manifest itself is fail-closed.** An unrecognised top-level key and a missing `version` are both refused before any other field is read, rather than the key being silently ignored or the version silently defaulting to `0.0.0`.
 - **The `.foundry` cache is outside every fingerprint**, because a pin has to mean the same thing on two machines and one of them has built before.
 - **A folder the build wrote is inside every fingerprint.** Nothing exempts the directory `--out` points at, so a checkout that has been built into fingerprints differently from a clean clone, and both READMEs tell an author to delete that folder or build outside the tree before reading a pin.
 
@@ -31,6 +32,7 @@ A depth-first walk over the plugin and everything it depends on, reading each ma
 | Part | Does | Must not |
 |---|---|---|
 | The walk | Reads each manifest once, tracking the path taken | Read a manifest twice, or report a cycle as a stack overflow. It reports the actual loop |
+| Reading one manifest | Refuses an unrecognised top-level key and a missing `version`, before any other field is read | Silently ignore a key, or default a missing version to `0.0.0` and ship that into every harness manifest and lock file |
 | The generation check | Refuses when a plugin needs a different first version number | Attempt a workaround. A major change means something that used to work no longer does |
 | Version selection | Picks the newest version anybody asked for | Pick anything newer than that, or anything newer than the running tool |
 | The fingerprint | Names the exact contents of a source checkout | Exempt anything `SKIP_DIRS`, `SKIP_SUFFIXES` and `SKIP_NAMES` do not name. `.foundry`, `.git`, `.github`, `.claude`, caches and the manifest itself are outside it. A folder the build wrote is not |
@@ -82,6 +84,7 @@ Two things a build leaves inside a checkout look alike and are treated different
 | What identifies a dependency | The fingerprint of its source checkout | Its version string | A version is a claim an author makes. A fingerprint is a fact about bytes |
 | Whether `.foundry` counts | Excluded from every fingerprint | Include everything in the checkout | The same source would otherwise fingerprint differently depending on whether it had ever been built, and on which Foundry versions it happened to have cached |
 | Whether a build's output counts | Counted, wherever `--out` points | Exempt a conventional output name such as `dist` | The argument above stops at `.foundry` because Foundry chose that name and knows it. It would have to guess an output name, and a guessed exemption silently drops a directory somebody else's repository keeps for something entirely different |
+| How the path is hashed | `as_posix()`, always `/` | The platform's own separator | macOS and Linux already produce identical bytes either way, so nothing published moves. A platform-native separator would only diverge on Windows, where Foundry makes no build promise to begin with |
 | What the lock file is for | History, read by people | An input that reproduces a build | A lock file that is read becomes a second source of truth, and it drifts from the manifest |
 
 ## Assumptions
@@ -106,6 +109,9 @@ Everything on this page is `scripts/resolve.py`.
 | A generation mismatch names the migration document, oldest first | `check_foundry_major` |
 | Two pins for one dependency stop the build, and nothing is picked automatically | `check_pins`, the `DEPENDENCIES DISAGREE` refusal |
 | The fingerprint is sorted paths plus bytes | `fingerprint` |
+| The path is hashed POSIX-style, and nothing is promised about Windows beyond that | `fingerprint`, the `as_posix()` call and its docstring |
+| An unrecognised top-level key is refused before any field is read | `check_unknown_keys`, called first inside `read_manifest` |
+| A missing `version` is refused | `read_manifest` |
 | `.foundry` is outside every fingerprint, and why | `SKIP_DIRS`, and the commentary above it |
 | Nothing exempts a folder the build wrote | `SKIP_DIRS`, `SKIP_SUFFIXES` and `SKIP_NAMES`, which name no output directory between them |
 | Resolution never sees a build's output path | `resolve`, which takes the plugin directory alone |

@@ -23,13 +23,13 @@ The second reason is what Foundry promises. Follow the structure, put your MCP s
 | No longer possible | Because |
 |---|---|
 | A separate template repository | The starting shape and the tooling ship together |
-| A marketplace repository separate from Foundry | Foundry holds the catalog and the tooling as one thing |
 | Taking the manifest format without the build tool, or the build tool without Stencil | A plugin takes all of Foundry or none of it |
 | A "Foundry lite" that skips the tests | The tests are how a change to the tool is proved, and a fork without them cannot prove one |
 | A structural split arriving as a step inside a plan for something else | A change to Foundry's shape gets its own decision record here, agreed before any work starts, and is never inferred from a plan |
 
 ## Consequences
 
+- **Whether Foundry holds a catalog is a separate question, settled on [Foundry holds no plugins](D1-Foundry-holds-no-plugins) and not here.** This decision is about the build tool, the starting shape and the tests shipping as one inheritance; it says nothing about whether a catalog file travels with them, and it forecloses nothing about `.claude-plugin/marketplace.json` leaving Foundry once each plugin it names has a repository of its own.
 - The rule about taking all of Foundry or none, which already governed plugin authors, now governs Foundry's own shape too. They are the same rule at two scales.
 - **What "Use this template" should hand somebody is still open**, because this decision says the answer is not a second repository. A repository generated from the current template cannot build, since the plugin manifest sits one directory down from where the build tool looks.
 - **The undeleted template repository named in the decision above is the one live contradiction of it.** It was created, pushed and marked as a template on 2026-08-09, hours before the split was rejected. Deleting it is outstanding work, tracked in the repository's `TODO.md`.

@@ -28,6 +28,12 @@ Which way a thing travels is decided by whether it can still be fixed once the r
 **Must not:** the starting shape must not hold anything a plugin will later need a fix to, because there is no path from Foundry back into a repository that already exists.
 Anything that has to reach repositories already created belongs in the build tool.
 
+Once the `/feedback` skill decided below is built, it joins the CI workflow and the bootstrap stub as a third thing copied by hand rather than fetched. The table above does not list it yet, because it is not there today.
+
+## Foundry holds no catalog, and the one file that looks like one is leaving
+
+`.claude-plugin/marketplace.json` names five plugins served from this repository, in tension with the rule above that Foundry cannot learn who its consumers are. It is a frozen compatibility shim, not a catalog Foundry maintains: its entries resolve from the untouched `release` branch, so anyone who already ran `/plugin marketplace add piyushsatti/foundry` still reads it from the default branch, and deleting it or emptying its list breaks those installs today. It leaves Foundry once each of its five plugins has a repository of its own for its entry to point at, and each entry is repointed before the file itself moves to whoever owns a catalog going forward. That order of work has not started.
+
 ## What it forecloses
 
 | No longer possible | Because |
@@ -45,7 +51,8 @@ Anything that has to reach repositories already created belongs in the build too
 - **Foundry's version number is a public promise to people who never announced themselves.** A careless second-number bump that actually breaks a consumer destroys the only break signal there is, silently.
 - Sharing between plugins stops being Foundry's business. Two parties who want to share code make their own repository and point at it with a pin.
 - A plugin with dependents that ships a new build forces those dependents to update their pin. Nobody is told. They find out when they next build.
-- **One file is genuinely copied**, because the build tool cannot fetch itself. A bootstrap stub reads the `foundry:` line, shallow-clones that tag, and hands off to the build tool inside it. It is the only file ever re-copied by hand across repositories, so it has to stay small enough never to change.
+- **Two files are genuinely copied today, both for the same reason: neither can be fetched by the tool it precedes.** A bootstrap stub reads the `foundry:` line, shallow-clones that tag, and hands off to the build tool inside it, so it cannot fetch itself. The CI workflow copied into every generated repository pins `actions/checkout`, `actions/setup-python` and the Python version, and nothing can be fetched before `actions/checkout` has run, so that runner contract can never move behind Foundry's own fetch however small the rest of the workflow gets. Both are re-copied by hand across repositories rather than fetched, so both have to stay small enough to almost never change.
+- **A third is decided and not yet built.** Foundry is to ship a `/feedback` skill, walking a person through filing an issue against the repository the fault actually belongs to, and every plugin is to inherit it. It joins the other two rather than being fetched, for the same reason: a shared skill reaches a plugin's own tree only by being copied into it, since Foundry is the tool a plugin declares against, not a dependency a plugin's manifest can `take` from. It differs from the other two in one way: the bootstrap stub and the CI workflow reach only a repository created after they exist, but `/feedback` also has to reach the six repositories already converted, so its delivery to those is a hand copy done once, retroactively, the same as any other change to the starting shape that predates a repository.
 - A plugin may sit on an old Foundry version indefinitely. Foundry cannot run a plugin's tests, so only that plugin can approve its own upgrade.
 
 ## Still open
@@ -59,3 +66,4 @@ These were open when the decision was accepted and are open now. The first is th
 | 3 | Where the extracted plugins, the shared review skills, the manifold package and the web application land | Pi, in a later session |
 | 4 | Whether a single plugin repository still publishes its built folder to a `release` branch, served by a marketplace `git-subdir` source, now that the one-repository-for-everything version of that shape is superseded | Pi |
 | 5 | How a repository is created from the starting shape, including adding Foundry as a remote so the starting shape can be merged again later | Pi |
+| 6 | When `.claude-plugin/marketplace.json` leaves Foundry. Repointing each entry at its own plugin's repository, then moving the file to whoever owns a catalog going forward, is blocked on those six repositories existing, and none has started | Pi |
