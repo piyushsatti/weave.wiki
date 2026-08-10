@@ -71,5 +71,6 @@ The concern was that a template language binding twice, once at build and once o
 
 | # | Open question | Who decides |
 |---|---|---|
-| 1 | Whether [Glossary](Glossary) gains an entry for Foundry itself. It defines the terms and has never defined the thing | Pi |
-| 2 | Whether "harness" belongs in a first sentence read by people who have never met the word, or whether the opening line should spend its budget elsewhere | Pi |
+| 1 | Whether "harness" belongs in a first sentence read by people who have never met the word, or whether the opening line should spend its budget elsewhere | Pi |
+
+**Closed since this page was written:** [Glossary](Glossary) now defines Foundry itself, as its first row, having previously defined every term around the thing and never the thing. Ruled by Pi on 2026-08-10.

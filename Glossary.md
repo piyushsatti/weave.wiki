@@ -2,12 +2,15 @@
 
 The words that carry more weight than they look like they do. Everything here is used on more than one page.
 
+**The first row is the thing itself**, which this glossary defined every term around and never defined. A name says nothing about what a thing is, and "Foundry" says less than most.
+
 > **Status:** stable
 
 ## The things
 
 | Word | What it is |
 |---|---|
+| **Foundry** | A compiler for agent plugins. One source in, one finished folder out per harness. A front end validates the **manifest**, one **neutral tree** carries the content, one **emitter** per **target** writes a folder. It runs once, in the plugin's own CI, and never on a user's machine. What a harness cannot carry stops the build or is a recorded **drop**. See [Foundry is a compiler](D7-Foundry-is-a-compiler) for why that word and not another |
 | **plugin** | One repository, with its own version and its own releases, holding skills, agents, commands, hooks and MCP servers. Foundry holds none of them |
 | **manifest** | `foundry.plugin.yaml` at a plugin repository's root. The only file the build reads to decide what to ship. It never ships itself |
 | **harness** | An agent tool that reads a plugin, or the portable shape several of them read. Foundry knows six by name: `claude-code`, `agent-plugins`, `codex`, `opencode`, `pi`, `instructions`. Only `claude-code` carries every kind |
