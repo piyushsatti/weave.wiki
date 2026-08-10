@@ -35,7 +35,7 @@ A depth-first walk over the plugin and everything it depends on, reading each ma
 | Reading one manifest | Refuses an unrecognised top-level key and a missing `version`, before any other field is read | Silently ignore a key, or default a missing version to `0.0.0` and ship that into every harness manifest and lock file |
 | The generation check | Refuses when a plugin needs a different first version number | Attempt a workaround. A major change means something that used to work no longer does |
 | Version selection | Picks the newest version anybody asked for | Pick anything newer than that, or anything newer than the running tool |
-| The fingerprint | Names the exact contents of a source checkout | Exempt anything `SKIP_DIRS`, `SKIP_SUFFIXES` and `SKIP_NAMES` do not name. `.foundry`, `.git`, `.github`, `.claude`, caches and the manifest itself are outside it. A folder the build wrote is not |
+| The fingerprint | Names the exact contents of a source checkout | Exempt anything `SKIP_DIRS`, `SKIP_SUFFIXES` and `SKIP_NAMES` do not name, or hash a symlink instead of refusing it. `.foundry`, `.git`, `.github`, `.claude`, caches and the manifest itself are outside it. A folder the build wrote is not |
 | The pin check | Confirms everybody agrees, and that the copy on disk is the copy expected | Pick a winner. A disagreement means somebody has to choose, deliberately |
 
 ## How it moves
@@ -62,6 +62,14 @@ A passing run returns the settled answer: the plugin, its version, the chosen Fo
 | A pin names one exact build, forever | Two different pins for the same dependency stop the build | Following a moving target, and shipping against something the plugin was never built with |
 
 **The migration document is named oldest generation first.** Naming it in the order the two numbers happened to appear would, whenever the plugin is ahead of the tool, point at a document that will never be written, and a refusal with no next step is a bug.
+
+## `fingerprint` cannot see a symlink safely, so it refuses instead of hashing one
+
+`rglob("*")` combined with `is_file()`, the walk `fingerprint` used before this, gets a symlink wrong two different ways. It never descends into a symlinked directory, so nothing beneath one was ever hashed, and `is_file()` reports true for a symlinked file, so that file's current bytes get hashed under the link's own name as though it were an ordinary one.
+
+`find_symlink` walks the same tree by hand instead, asking `is_symlink()` directly rather than what kind of thing sits on the other end, and `fingerprint` calls it before it hashes a single byte. Any symlink under the root, outside `SKIP_DIRS`, `SKIP_SUFFIXES` and `SKIP_NAMES`, stops it. [Build](Build) covers where this same check runs a second time, at the moment a dependency's content is actually copied.
+
+**The guarantee this protects is what a pin means.** A symlinked directory was invisible to the hash while `shutil.copytree` dereferences and copies it whole, so a pin could stay byte-identical while what a copy of that same root actually copies moves underneath it.
 
 ## A build's output directory counts towards the fingerprint, and the `.foundry` cache does not
 
@@ -109,6 +117,7 @@ Everything on this page is `scripts/resolve.py`.
 | A generation mismatch names the migration document, oldest first | `check_foundry_major` |
 | Two pins for one dependency stop the build, and nothing is picked automatically | `check_pins`, the `DEPENDENCIES DISAGREE` refusal |
 | The fingerprint is sorted paths plus bytes | `fingerprint` |
+| A symlink stops `fingerprint` before anything is hashed | `find_symlink`, called from `fingerprint` |
 | The path is hashed POSIX-style, and nothing is promised about Windows beyond that | `fingerprint`, the `as_posix()` call and its docstring |
 | An unrecognised top-level key is refused before any field is read | `check_unknown_keys`, called first inside `read_manifest` |
 | A missing `version` is refused | `read_manifest` |

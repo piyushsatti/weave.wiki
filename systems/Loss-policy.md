@@ -6,7 +6,7 @@ A kind a harness cannot carry stops the build, or the author already wrote that 
 
 ## Verdict
 
-- **Two outcomes only.** Refuse, naming the kind, the harness, the manifest line and both ways forward. Or record a loss the author pre-authorised, print it, and write it into that folder's lock file.
+- **Two outcomes only.** Refuse, naming the kind, the harness, the manifest line and both ways forward. Or record a loss the author pre-authorised: print it, write it into that folder's lock file, and check that the removal actually happened before either one is trusted.
 - **The second way forward is deliberately more work than the first.** Dropping a harness from `targets` is one line. Writing the loss down is a block. A diminished package should feel like a decision, because it is one.
 - Losses come at two granularities. A **kind** is a whole surface, waived in the manifest. A **hook rule** is one guard, waived on the rule itself with `only`.
 - **A waiver itself is checked before it is used.** Naming a kind the harness already carries can never produce a drop, so it is refused outright rather than silently accepted. Naming a kind the harness cannot carry but the plugin does not hold yet is not a fault: it is printed as unused and takes effect the day the plugin gains that kind.
@@ -70,6 +70,14 @@ flowchart TB
 
 The neutral hook key is `at`, not `on`, because YAML 1.1 turns a bare `on:` into the boolean `True`, and a rule holding a key called `True` sends the author looking for a typo.
 
+## A recorded drop has to be true, not merely printed
+
+Refuse or record was never the whole rule. A record also has to be accurate. `strip_allowed_tools`, in `scripts/emitters/__init__.py`, used to take the field out of a skill's frontmatter by matching the key while reading the file one line at a time, while `declared_kinds`, in the same module, decided whether that same skill still carried `allowed-tools` by parsing the real YAML. A quoted key, `"allowed-tools":`, is ordinary valid YAML, and the two disagreed about it: the line edit missed it, the lock file recorded the drop, and the field still shipped.
+
+**That is worse than a silent drop.** A silent drop is a folder missing something nobody was told about. A false record is a folder the lock file says is clean, and nobody who trusts the record ever opens the file to check.
+
+`strip_allowed_tools` now matches the key through `frontmatter_key` in `scripts/emitters/contract.py`, and so does `with_argument_hint`, the line rewriter behind Pi's own command rename covered on [Pi](Pi). Both `strip_allowed_tools` and its Pi counterpart, `as_prompt_templates`, also re-read the edited file with the real parser, `frontmatter`, afterward, and a key it still sees stops the build by name rather than shipping a lock file that recorded a loss the folder does not actually have.
+
 ## A waiver is checked before it does anything, and has three possible fates
 
 `degrade.<harness>.drop` is validated against what the harness carries and what the tree currently declares, not accepted on faith.
@@ -106,6 +114,7 @@ Kind-level loss is decided before any folder is written, from the manifest and t
 | Rule-level waiver | On the rule, as `only` | A `degrade` line for the harness | A `degrade` line taking `hooks` away to get one moment past a harness would take every other rule with it |
 | Which losses may be waived | Every kind-level loss, including the ones that gut a package | Forbid waiving the important ones | The refusal itself names the waiver, so an author who reads it and still wants the diminished folder has a way to say so |
 | Which losses may not | Anything that changes behaviour rather than reducing it | Allow a waiver for a guard that fails open | That is not a smaller package. It is a different one |
+| How a hand-edited field is trusted | Cross-checked against the real parser afterward, refusing on disagreement | Trust the line edit alone | A quoted key is ordinary valid YAML a line-matcher can miss, and a lock file that lies about what a folder holds is worse than the silent drop this whole policy exists to prevent |
 | When harnesses are assessed | All of them, before any folder is written | Assess and emit one harness at a time | A build that cannot ship one of them would leave the others on disk looking complete |
 
 ## Assumptions
@@ -124,6 +133,7 @@ Kind-level loss is decided before any folder is written, from the manifest and t
 | Exactly two outcomes, and no third | `scripts/emitters/__init__.py`, module docstring |
 | A kind is refused or recorded, and never decided | `scripts/emitters/__init__.py`, `assess` |
 | A waiver naming a kind the harness already carries is refused | `scripts/emitters/__init__.py`, `impossible_waiver` |
+| A recorded drop is cross-checked against the real parser, and the build refuses on disagreement | `scripts/emitters/__init__.py`, `strip_allowed_tools`, sharing `frontmatter_key` in `scripts/emitters/contract.py` |
 | A waiver naming a kind not yet held is printed as unused | `scripts/emitters/__init__.py`, `unused_waiver` |
 | A folder's lock file is filtered to what that harness's tree still holds | `scripts/build.py`, `survived_take` |
 | A file-level loss is handed to `write_lock` and recorded under `left_behind` | `scripts/build.py`, `take_left_behind`, and `scripts/emitters/instructions.py`, `record_left_behind` |

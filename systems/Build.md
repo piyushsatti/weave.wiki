@@ -86,7 +86,7 @@ The second fails on the **first** build, not the second. Both are matched by res
 
 ## The template proves too little on its own, so a second gate builds real plugins
 
-`template/` was the only build Foundry's own CI proved, and every content directory it holds carries nothing but a `.gitkeep` the build deletes before anything ships. Its `exclude` is five flat top-level names: nothing nested, nothing globbed, nothing dependent on another plugin, nothing negated. A change to `exclude`, to a dependency `take`, or to skill nesting can break every plugin actually built with Foundry while the template job still prints green.
+`template/` was the only build Foundry's own CI proved, and every content directory but `skills/` still carries nothing but a `.gitkeep` the build deletes before anything ships. `skills/` has held one real skill, `feedback`, since the `/feedback` work landed, which is now what `check_skills_are_one_level_deep` and the `provides` check actually run against. Its `exclude` is still five flat top-level names: nothing nested, nothing globbed, nothing dependent on another plugin, nothing negated, and `take` still has no dependency to draw from. A change to `exclude`, to a dependency `take`, or to skill nesting can still break every plugin actually built with Foundry while the template job prints green.
 
 `.github/checks/repos.py` closes that hole directly: it builds the plugin repositories that actually exist and compares what came out against a recorded baseline. The baseline is per harness folder: every relative file path against a digest of that file's bytes, plus that folder's own `contents` fingerprint read out of its lock file. `--record` writes it; every other run compares against it.
 
@@ -99,11 +99,20 @@ The second fails on the **first** build, not the second. Both are matched by res
 
 **Foundry still names no plugin.** `repos.local` and the baselines recorded from it are both gitignored, on purpose: a baseline lists every file a plugin ships, so committing one would publish a plugin Foundry is not supposed to know exists. A clone with no local file still runs a real check, against the committed fixtures alone.
 
+## A symlink stops the build, checked twice, because copying does what fingerprinting cannot see
+
+Nothing in Foundry considered a symlink until now: no `is_symlink`, no `symlinks=`, no `follow_symlinks` anywhere. `find_symlink` in `scripts/resolve.py` walks a plugin's tree by hand and refuses the first symlink it finds, honouring the same `SKIP_DIRS`, `SKIP_SUFFIXES` and `SKIP_NAMES` that fingerprinting already exempts, so a link inside `.venv` or `node_modules` is not a build error.
+
+It runs from two places. `fingerprint`, covered on [Resolution](Resolution), calls it before hashing a checkout at all. `copy_dependency_content`, in this file, calls it again at the moment a `take` entry is actually copied, because that is the point a symlink would otherwise be silently dereferenced by `shutil.copytree` rather than copied.
+
+**This is a refusal, not a resolution policy.** Deciding which links are safe to follow would need `fingerprint`'s hash and `shutil.copytree`'s copy to agree about resolution forever, which is the shape of the bug being fixed rather than a fix for it. No repository building against Foundry holds a symlink today, so nothing already shipping is stopped by this.
+
 ## Why this way, and not the other way
 
 | Choice | We do | We rejected | Because |
 |---|---|---|---|
 | Where assembly happens | A scratch directory beside the destination | In place at the destination | A refusal happens partway through, and a half-written folder makes every later build into the same place refuse for the wrong reason |
+| How a symlink is handled | Refuse the build and name the path | Follow it, or decide case by case which links are safe | Handling links safely needs the hash and the copy to agree about resolution forever. Naming the failure is this release's job; solving it is a later one |
 | How many trees | One neutral tree, copied per harness | One tree assembled per harness | The checks that matter are about the plugin, not about a harness, and running them six times invites six different answers |
 | Two sources for one item | Refuse, naming both | Last writer wins, or first writer wins silently | Picking one silently means nobody finds out which shipped |
 | Where the depth check runs | Once, on the neutral tree, stopping the whole build | Per harness | The same package must expose the same skills everywhere. A per-harness answer would be the failure itself |
@@ -128,6 +137,7 @@ The second fails on the **first** build, not the second. Both are matched by res
 | Assembly happens in a scratch directory and is renamed into place | `scripts/build.py`, `build` |
 | A destination not built by this tool is never overwritten | `scripts/build.py`, `built_by_this_tool`, checked in `build` |
 | Two sources for one path is a refusal | `scripts/build.py`, `copy_dependency_content` |
+| A symlink in a plugin's own content or in a dependency's taken content stops the build, checked at fingerprint time and again at copy time | `scripts/resolve.py`, `find_symlink`, called from `fingerprint` and, in `scripts/build.py`, from `copy_dependency_content` |
 | `provides` is checked against the neutral tree, before any harness prunes or translates | `scripts/build.py`, `check_provides`, called from `build` ahead of `emitters.plan` |
 | Placeholders are swept and an emptied directory removed | `scripts/build.py`, `drop_placeholders` |
 | `exclude` is a glob checked at every level of the walk, anchored to the top level unless it carries a slash | `scripts/build.py`, `Excludes`, `_compile_pattern` and `skipping` |

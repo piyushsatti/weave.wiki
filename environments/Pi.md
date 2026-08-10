@@ -8,7 +8,7 @@ Foundry emits a Pi folder, and everything on this page comes from Pi's own surfa
 
 - **Pi was not surveyed.** The nine-environment survey behind every other page on this list does not cover it, and says so explicitly. This page is therefore weaker evidence than its neighbours.
 - **No package format, no install command, no version, no update path.** What Pi gets is a tree of loose files a person copies into a configuration directory by hand. The plugin's README has to say so rather than claim support.
-- **One translation happens here and nowhere else.** Pi calls a user-invocable prompt unit a prompt template, so the neutral command directory is rewritten and removed.
+- **One translation happens here and nowhere else, and it is checked against the real parser afterward.** Pi calls a user-invocable prompt unit a prompt template, so the neutral command directory is rewritten and removed, and the build refuses rather than ships quietly if the rewrite left `arguments` still readable.
 - Pi is one of only two harnesses that carries `allowed-tools`, the other being Claude Code.
 - Pi has no agent surface at all, and no MCP surface at all.
 
@@ -26,6 +26,8 @@ pi/
 Copy the contents into `.pi/` and every file lands where Pi looks for it. **Nothing here writes a manifest**, and the version number survives only in the lock file and in the release asset name.
 
 **The one translation:** Pi loads prompt templates from `prompts/`, and reads `argument-hint` where the neutral form writes `arguments`. So the neutral `commands/` directory is rewritten into `prompts/` and then removed, because a folder holding a directory its harness never reads ships a file the record cannot explain.
+
+**The rename is checked against the real parser afterward.** `as_prompt_templates`, in `scripts/emitters/skills_tree.py`, calls `with_argument_hint` to rewrite each command's frontmatter line by line, then re-reads the written file with `frontmatter` itself; if `arguments` still parses there, the build refuses by name rather than shipping a prompt template Pi cannot read the hint from. That closes the same gap [Loss policy](Loss-policy) closes for a dropped `allowed-tools` field: a line edit and a real parser can disagree about a quoted key, and disagreeing silently is worse than refusing.
 
 ## What that folder carries
 

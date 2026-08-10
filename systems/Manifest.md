@@ -85,6 +85,12 @@ There is no lookup and no registry. The way to obtain a pin is to write any plac
 
 **MCP servers are always the plugin's own, and are the one thing a dependency may not hand over.** The four kinds above are directories, so two of them merge by living side by side and a collision has a name to report. MCP servers are keys in one object, so merging two of them means deciding what happens when both define `github`, and there is no correct answer to that: one server's command silently replaces the other's, and the plugin whose server lost never finds out. That is the winner-picking a build is forbidden to do, so the question is removed rather than answered.
 
+## A `take` value is a map of kind to a list, and a string is refused before any name in it is read
+
+`take: {skills: audit}` reads as one skill to a human and as five one-letter names to Python, which treats a string exactly like any other sequence. `read_take` in `scripts/resolve.py` refuses that shape outright, before a single name inside it is looked up, so the refusal names the actual mistake rather than sending the author to fix a skill called `a`.
+
+The check applies at both levels: `take` itself has to be a map, and every value inside it has to be a list. A value already written as a list is untouched. Whether one entry inside that list is itself a plain, safe name is a separate, later check, `check_take_entry` in `scripts/build.py`, and it only ever runs once this shape is already sound.
+
 ## Why this way, and not the other way
 
 | Choice | We do | We rejected | Because |
@@ -114,6 +120,7 @@ There is no lookup and no registry. The way to obtain a pin is to write any plac
 | Content is discovered from the tree, and this file only subtracts from it | `scripts/build.py`, `copy_own_content`, which writes every top-level entry that `NEVER_SHIP` and `exclude` do not remove |
 | Which kinds a plugin is held to is read off the tree, not off this file | `scripts/emitters/__init__.py`, `declared_kinds`, whose answer is what `plan` refuses or waives against |
 | A moving pin is refused by name | `scripts/resolve.py`, `MOVING_TARGETS`, refused in `read_manifest` |
+| A `take` value written as a bare string, at either level, is refused for its shape before any name inside it is checked | `scripts/resolve.py`, `read_take` |
 | A `degrade` block naming an unbuilt harness is refused | `scripts/resolve.py`, `read_degrade` |
 | An absent `targets` yields `claude-code` and is recorded as undeclared | `scripts/resolve.py`, `DEFAULT_TARGETS` and `read_targets` |
 | `provides` is checked against the neutral tree, before pruning and before translation | `scripts/build.py`, `build`, which calls `check_provides` ahead of `emitters.plan`, and `scripts/emitters/__init__.py`, `prune`, which takes a whole kind out afterwards |
